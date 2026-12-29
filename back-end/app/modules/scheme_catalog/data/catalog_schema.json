@@ -1,0 +1,28 @@
+{
+  "catalog_version": "0.1.0-phase1",
+  "status": "placeholder_no_fabricated_schemes",
+  "supported_locales": ["en", "mr", "hi"],
+  "approved_citizen_categories": [
+    "women",
+    "children_adolescents",
+    "students_youth",
+    "farmers_agricultural_workers",
+    "unorganised_daily_wage_workers",
+    "senior_citizens",
+    "persons_with_disabilities"
+  ],
+  "expected_scheme_fields": [
+    "id",
+    "title",
+    "department",
+    "level",
+    "citizen_categories",
+    "occupations",
+    "eligibility_rules",
+    "required_documents",
+    "application_steps",
+    "official_source_url",
+    "last_verified_at"
+  ],
+  "schemes_loaded": 0
+}

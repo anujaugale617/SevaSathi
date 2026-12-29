@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #f9f8f4;
+  --color-surface: #ffffff;
+  --color-surface-tint: #eff5f3;
+  --color-surface-warm: #fdf6ee;
+  --color-ink: #121826;
+  --color-ink-muted: #525c6e;
+  --color-line: #e5e2d8;
+  --color-brand: #14534b;
+  --color-brand-hover: #0e3d37;
+  --color-brand-soft: #e6f0ed;
+  --color-accent: #c96a1e;
+  --color-accent-soft: #faeede;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f9f8f4;
+  color: #121826;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system,
+    "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle civic background texture on hero */
+.civic-grid-bg {
+  background-image: radial-gradient(rgba(20, 83, 75, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-delay-1 {
+  animation-delay: 80ms;
+}
+
+.animate-delay-2 {
+  animation-delay: 160ms;
+}
+
+.animate-delay-3 {
+  animation-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-delay-1,
+  .animate-delay-2,
+  .animate-delay-3 {
+    animation: none;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-card {
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

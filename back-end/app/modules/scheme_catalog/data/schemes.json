@@ -1,0 +1,1054 @@
+{
+  "catalog_version": "1.0.0-phase2",
+  "generated_on": "2026-12-28",
+  "primary_reference": "https://www.myscheme.gov.in/",
+  "verification_disclaimer": "Rules summarized from public web pages of myScheme and official Indian government portals on 2026-12-28. This is NOT a live government API verification. Always confirm final deadlines, state top-ups, and notifications on the official portal before applying.",
+  "schemes": [
+    {
+      "id": "pm-kisan",
+      "short_name": "PM-KISAN",
+      "name": {
+        "en": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+        "mr": "प्रधानमंत्री किसान सन्मान निधी (PM-KISAN)",
+        "hi": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)"
+      },
+      "ministry": "Ministry of Agriculture and Farmers Welfare",
+      "department": "Department of Agriculture and Farmers Welfare",
+      "jurisdiction": "Central (All India)",
+      "level": "central",
+      "citizen_categories": ["farmers_agricultural_workers"],
+      "target_occupations": ["farmer"],
+      "benefits": {
+        "en": "Rs. 6,000 per year paid in three equal installments of Rs. 2,000 every four months directly to Aadhaar-seeded bank accounts (DBT).",
+        "mr": "दर चार महिन्यांनी Rs. 2,000 प्रमाणे वर्षाला Rs. 6,000 थेट आधार-लिंक बँक खात्यात (DBT).",
+        "hi": "हर चार महीने में Rs. 2,000 की तीन समान किस्तों में प्रति वर्ष Rs. 6,000 सीधे आधार-लिंक बैंक खाते में (DBT)।"
+      },
+      "required_documents": ["identity_proof", "land_record", "bank_passbook"],
+      "document_notes": "Aadhaar-linked mobile number is required for e-KYC.",
+      "application_steps": [
+        "Confirm cultivable land ownership records match Aadhaar details.",
+        "Complete registration and e-KYC on the official PM-KISAN portal or at a CSC.",
+        "Verify DBT bank account seeding status."
+      ],
+      "official_application_url": "https://pmkisan.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://pmkisan.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify current guideline revision date on pmkisan.gov.in (not stated in retrieved summary).",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Rolling registration; verify e-KYC/installment cutoffs on pmkisan.gov.in.",
+      "rules": [
+        {
+          "id": "pmk_cat",
+          "type": "category_any",
+          "values": ["farmers_agricultural_workers"],
+          "mandatory": true,
+          "label": "Farmer household category"
+        },
+        {
+          "id": "pmk_land",
+          "type": "supplemental_bool",
+          "key": "owns_cultivable_land",
+          "expected": true,
+          "mandatory": true,
+          "label": "Cultivable land in family name",
+          "question": {
+            "en": "Does your farmer family (husband, wife, or minor children) own cultivable land in their name?",
+            "mr": "तुमच्या कुटुंबाच्या (पती, पत्नी किंवा अल्पवयीन मुले) नावावर शेतीयोग्य जमीन आहे का?",
+            "hi": "क्या आपके किसान परिवार (पति, पत्नी या नाबालिग बच्चे) के नाम पर खेती योग्य भूमि है?"
+          }
+        },
+        {
+          "id": "pmk_tax",
+          "type": "income_tax_payer",
+          "expected": false,
+          "mandatory": true,
+          "label": "Not an income tax payer"
+        },
+        {
+          "id": "pmk_govt_excl",
+          "type": "supplemental_bool",
+          "key": "has_govt_employee_or_constitutional_post",
+          "expected": false,
+          "mandatory": true,
+          "label": "Not excluded by government employee or constitutional-post status",
+          "question": {
+            "en": "Is any member of your family a current/former MP, MLA, Minister, regular government officer/employee (excluding Group D/MTS), or pensioner drawing Rs. 10,000+/month?",
+            "mr": "कुटुंबातील कोणी सदस्य आजी/माजी खासदार, आमदार, मंत्री, सरकारी अधिकारी/कर्मचारी (गट ड/MTS वगळून) किंवा Rs. 10,000+ मासिक पेन्शनधारक आहे का?",
+            "hi": "क्या परिवार का कोई सदस्य वर्तमान/पूर्व सांसद, विधायक, मंत्री, नियमित सरकारी कर्मचारी (ग्रुप डी/MTS छोड़कर) या Rs. 10,000+/माह पेंशनभोगी है?"
+          }
+        },
+        {
+          "id": "pmk_prof_excl",
+          "type": "supplemental_bool",
+          "key": "is_practicing_registered_professional",
+          "expected": false,
+          "mandatory": true,
+          "label": "Not a practicing doctor/engineer/lawyer/CA/architect",
+          "question": {
+            "en": "Is any family member a practicing Doctor, Engineer, Lawyer, Chartered Accountant, or Architect registered with a professional body?",
+            "mr": "कुटुंबातील कोणी सदस्य नोंदणीकृत डॉक्टर, इंजिनिअर, वकील, CA किंवा आर्किटेक्ट म्हणून कार्यरत आहे का?",
+            "hi": "क्या परिवार का कोई सदस्य पंजीकृत डॉक्टर, इंजीनियर, वकील, CA या आर्किटेक्ट के रूप में प्रैक्टिस कर रहा है?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pmfby",
+      "short_name": "PMFBY",
+      "name": {
+        "en": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+        "mr": "प्रधानमंत्री पीक विमा योजना (PMFBY)",
+        "hi": "प्रधानमंत्री फसल बीमा योजना (PMFBY)"
+      },
+      "ministry": "Ministry of Agriculture and Farmers Welfare",
+      "department": "Department of Agriculture and Farmers Welfare",
+      "jurisdiction": "Central (All India — notified crops & areas)",
+      "level": "central",
+      "citizen_categories": ["farmers_agricultural_workers"],
+      "target_occupations": ["farmer", "agricultural_worker"],
+      "benefits": {
+        "en": "Crop insurance cover for notified crops against eligible crop loss, supporting both landowning farmers and valid tenant farmers/sharecroppers.",
+        "mr": "अधिसूचित पिकांसाठी पीक नुकसानीविरुद्ध विमा संरक्षण (जमीनधारक व वैध भाडेपट्टीदार/शेतकरी दोघांसाठी).",
+        "hi": "अधिसूचित फसलों के नुकसान पर फसल बीमा सुरक्षा (भूमिधारक तथा वैध बटाईदार/काश्तकार किसानों के लिए)।"
+      },
+      "required_documents": ["identity_proof", "address_proof", "bank_passbook", "land_record"],
+      "document_notes": "Valid lease/tenure agreement accepted for sharecroppers/tenant farmers where notified by the state, plus sowing declaration.",
+      "application_steps": [
+        "Confirm your crop and area are notified for the current season on pmfby.gov.in.",
+        "Gather land record/lease proof, sowing declaration, and bank details.",
+        "Apply via pmfby.gov.in, bank branch, or CSC within the season cutoff."
+      ],
+      "official_application_url": "https://pmfby.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://pmfby.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify seasonal Kharif/Rabi notification dates on pmfby.gov.in.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Seasonal cutoff dates apply per state; check pmfby.gov.in.",
+      "rules": [
+        {
+          "id": "pmfby_cat",
+          "type": "category_any",
+          "values": ["farmers_agricultural_workers"],
+          "mandatory": true,
+          "label": "Farmer or cultivator category"
+        },
+        {
+          "id": "pmfby_notified",
+          "type": "supplemental_bool",
+          "key": "grows_notified_crop",
+          "expected": true,
+          "mandatory": true,
+          "label": "Grows notified crop in a notified area",
+          "question": {
+            "en": "Are you cultivating a notified crop in a state-notified area this season?",
+            "mr": "तुम्ही या हंगामात अधिसूचित क्षेत्रात अधिसूचित पीक घेत आहात का?",
+            "hi": "क्या आप इस मौसम में राज्य द्वारा अधिसूचित क्षेत्र में अधिसूचित फसल उगा रहे हैं?"
+          }
+        },
+        {
+          "id": "pmfby_tenure",
+          "type": "supplemental_bool",
+          "key": "has_land_record_or_lease",
+          "expected": true,
+          "mandatory": true,
+          "label": "Valid land ownership certificate or lease/tenure agreement",
+          "question": {
+            "en": "Do you hold authenticated land ownership records (RoR/7-12/LPC) or a valid tenant/sharecropper lease agreement?",
+            "mr": "तुमच्याकडे वैध जमीन नोंद (७/१२/RoR/LPC) किंवा भाडेपट्टीचा करार आहे का?",
+            "hi": "क्या आपके पास वैध भूमि स्वामित्व रिकॉर्ड (RoR/खतौनी/LPC) या बटाईदार पट्टा अनुबंध है?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pmmvy",
+      "short_name": "PMMVY",
+      "name": {
+        "en": "Pradhan Mantri Matru Vandana Yojana (PMMVY)",
+        "mr": "प्रधानमंत्री मातृ वंदना योजना (PMMVY)",
+        "hi": "प्रधानमंत्री मातृ वंदना योजना (PMMVY)"
+      },
+      "ministry": "Ministry of Women and Child Development",
+      "department": "Women and Child Development",
+      "jurisdiction": "Central (All India)",
+      "level": "central",
+      "citizen_categories": ["women"],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Cash incentive of Rs. 5,000 (two installments) for the first child, and Rs. 6,000 for the second child if the second child is a girl (DBT).",
+        "mr": "पहिल्या अपत्यासाठी Rs. 5,000 (दोन हप्त्यांत) आणि दुसरे अपत्य मुलगी असल्यास Rs. 6,000 थेट बँक खात्यात.",
+        "hi": "पहले बच्चे के लिए Rs. 5,000 (दो किस्तों में) और दूसरा बच्चा बालिका होने पर Rs. 6,000 DBT द्वारा।"
+      },
+      "required_documents": ["identity_proof", "bank_passbook", "income_certificate", "age_or_birth_certificate"],
+      "document_notes": "MCP (Mother and Child Protection) card and eligibility proof (e.g., BPL/NFSA/e-Shram/PM-KISAN/SC-ST/40%+ disability/income < Rs. 8L) are required.",
+      "application_steps": [
+        "Register pregnancy at the nearest Anganwadi Centre or official PMMVY portal.",
+        "Keep MCP card, Aadhaar, and DBT bank passbook ready.",
+        "Submit eligibility proof matching your household category."
+      ],
+      "official_application_url": "https://wcd.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://wcd.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify PMMVY 2.0 effective date on wcd.gov.in / myScheme.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Verify installment registration window with your Anganwadi Centre.",
+      "rules": [
+        {
+          "id": "pmmvy_cat",
+          "type": "category_any",
+          "values": ["women"],
+          "mandatory": true,
+          "label": "Women citizen category"
+        },
+        {
+          "id": "pmmvy_age",
+          "type": "age_min",
+          "value": 19,
+          "mandatory": true,
+          "label": "Minimum age 19 years"
+        },
+        {
+          "id": "pmmvy_income",
+          "type": "income_max",
+          "value": 800000,
+          "mandatory": true,
+          "label": "Annual family income below Rs. 8,00,000"
+        },
+        {
+          "id": "pmmvy_preg",
+          "type": "supplemental_bool",
+          "key": "is_pregnant_or_lactating",
+          "expected": true,
+          "mandatory": true,
+          "label": "Pregnant woman or lactating mother (1st child or 2nd girl child)",
+          "question": {
+            "en": "Are you currently pregnant or a lactating mother claiming for a first child or a second child who is a girl?",
+            "mr": "तुम्ही सध्या गर्भवती किंवा स्तनदा माता असून पहिल्या अपत्यासाठी किंवा दुसऱ्या मुलीसाठी अर्ज करत आहात का?",
+            "hi": "क्या आप गर्भवती या धात्री माता हैं और पहले बच्चे या दूसरी बालिका के लिए आवेदन कर रही हैं?"
+          }
+        },
+        {
+          "id": "pmmvy_paid_leave",
+          "type": "supplemental_bool",
+          "key": "receives_paid_maternity_benefit",
+          "expected": false,
+          "mandatory": true,
+          "label": "Not receiving equivalent paid maternity leave as regular Govt/PSU employee",
+          "question": {
+            "en": "Are you a regular Central/State Government or PSU employee receiving equivalent paid maternity benefits?",
+            "mr": "तुम्ही केंद्र/राज्य शासन किंवा PSU च्या नियमित कर्मचारी असून पगारी प्रसूती लाभ घेत आहात का?",
+            "hi": "क्या आप केंद्र/राज्य सरकार या PSU की नियमित कर्मचारी हैं और सवैतनिक मातृत्व लाभ पा रही हैं?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pmuy-2",
+      "short_name": "Ujjwala 2.0",
+      "name": {
+        "en": "Pradhan Mantri Ujjwala Yojana 2.0 (PMUY)",
+        "mr": "प्रधानमंत्री उज्ज्वला योजना २.० (PMUY)",
+        "hi": "प्रधानमंत्री उज्ज्वला योजना 2.0 (PMUY)"
+      },
+      "ministry": "Ministry of Petroleum and Natural Gas",
+      "department": "Petroleum and Natural Gas",
+      "jurisdiction": "Central (All India)",
+      "level": "central",
+      "citizen_categories": ["women"],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Deposit-free LPG connection with financial support covering cylinder security deposit, regulator, consumer card, and installation; eligible refill subsidy per government notifications.",
+        "mr": "ठेव-मुक्त (deposit-free) LPG गॅस जोडणी आणि शासन अधिसूचनेनुसार रिफिल अनुदान.",
+        "hi": "बिना सुरक्षा जमा के मुफ्त LPG कनेक्शन तथा सरकारी अधिसूचना के अनुसार रिफिल सब्सिडी।"
+      },
+      "required_documents": ["identity_proof", "address_proof", "ration_card", "bank_passbook"],
+      "document_notes": "Migrant families without local ration card/address proof may submit a self-declaration (Annexure-I).",
+      "application_steps": [
+        "Confirm no existing LPG connection exists in the same household.",
+        "Apply online via pmuy.gov.in or at your nearest LPG distributor.",
+        "Submit KYC form, Aadhaar, bank details, and family composition document or migrant self-declaration."
+      ],
+      "official_application_url": "https://pmuy.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://pmuy.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify active connection target/subsidy order date on pmuy.gov.in.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Check current Ujjwala 2.0 allocation status on pmuy.gov.in.",
+      "rules": [
+        {
+          "id": "pmuy_cat",
+          "type": "category_any",
+          "values": ["women"],
+          "mandatory": true,
+          "label": "Adult woman applicant"
+        },
+        {
+          "id": "pmuy_age",
+          "type": "age_min",
+          "value": 18,
+          "mandatory": true,
+          "label": "Minimum age 18 years"
+        },
+        {
+          "id": "pmuy_no_lpg",
+          "type": "supplemental_bool",
+          "key": "has_existing_lpg_connection",
+          "expected": false,
+          "mandatory": true,
+          "label": "No existing LPG connection in the household",
+          "question": {
+            "en": "Does any member of your household already have an LPG connection from any Oil Marketing Company?",
+            "mr": "तुमच्या कुटुंबात कोणाकडे आधीच LPG गॅस जोडणी आहे का?",
+            "hi": "क्या आपके परिवार में पहले से किसी कंपनी का LPG कनेक्शन है?"
+          }
+        },
+        {
+          "id": "pmuy_priority",
+          "type": "supplemental_bool",
+          "key": "meets_pmuy_priority_category",
+          "expected": true,
+          "mandatory": true,
+          "label": "Eligible vulnerable/poor household category (SC/ST, PMAY-G, AAY, MBC, SECC, 14-point declaration, etc.)",
+          "question": {
+            "en": "Does your household qualify under SC/ST, PMAY-G, AAY, MBC, forest dwellers, tea tribes, island residents, SECC, or 14-point poor household declaration?",
+            "mr": "तुमचे कुटुंब SC/ST, PMAY-G, AAY, MBC, वनवासी किंवा गरीब कुटुंब (१४-कलमी घोषणापत्र) प्रवर्गात येते का?",
+            "hi": "क्या आपका परिवार SC/ST, PMAY-G, AAY, MBC, वनवासी, SECC या 14-सूत्रीय गरीब परिवार घोषणा श्रेणी में आता है?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ssy",
+      "short_name": "SSY",
+      "name": {
+        "en": "Sukanya Samriddhi Yojana (SSY)",
+        "mr": "सुकन्या समृद्धी योजना (SSY)",
+        "hi": "सुकन्या समृद्धि योजना (SSY)"
+      },
+      "ministry": "Ministry of Finance",
+      "department": "Department of Economic Affairs / India Post",
+      "jurisdiction": "Central (All India)",
+      "level": "central",
+      "citizen_categories": ["children_adolescents", "women"],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Government-backed small savings account for a girl child (Rs. 250 min to Rs. 1.5 Lakh max per FY) with EEE tax exemption and up to 50% withdrawal at age 18 for higher education.",
+        "mr": "मुलीसाठी शासन-समर्थित बचत खाते (वार्षिक Rs. 250 ते Rs. 1.5 लाख), करमुक्त परतावा आणि वयाच्या १८ नंतर उच्च शिक्षणासाठी ५०% पर्यंत रक्कम काढता येते.",
+        "hi": "बालिका के लिए सरकारी बचत खाता (प्रति वर्ष Rs. 250 से Rs. 1.5 लाख), EEE कर छूट और 18 वर्ष की आयु के बाद उच्च शिक्षा हेतु 50% तक निकासी।"
+      },
+      "required_documents": ["age_or_birth_certificate", "identity_proof", "address_proof"],
+      "document_notes": "Girl child birth certificate plus guardian identity/address proof and photos.",
+      "application_steps": [
+        "Visit an authorized commercial bank or post office.",
+        "Submit SSY account opening form with girl child birth certificate and guardian KYC.",
+        "Deposit minimum Rs. 250 to activate the account."
+      ],
+      "official_application_url": "https://www.nsiindia.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://www.nsiindia.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Interest rate is revised periodically by Ministry of Finance; verify latest rate on nsiindia.gov.in.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Account must be opened before the girl child turns 10 years old.",
+      "rules": [
+        {
+          "id": "ssy_cat",
+          "type": "category_any",
+          "values": ["children_adolescents", "women"],
+          "mandatory": true,
+          "label": "Children/Adolescents or Women (parent/guardian) category"
+        },
+        {
+          "id": "ssy_girl_age",
+          "type": "supplemental_bool",
+          "key": "has_girl_child_under_10",
+          "expected": true,
+          "mandatory": true,
+          "label": "Account is for a girl child aged under 10 years",
+          "question": {
+            "en": "Are you opening this account for a girl child who is currently under 10 years of age?",
+            "mr": "तुम्ही हे खाते १० वर्षांखालील मुलीसाठी उघडत आहात का?",
+            "hi": "क्या आप यह खाता 10 वर्ष से कम आयु की बालिका के लिए खोल रहे हैं?"
+          }
+        },
+        {
+          "id": "ssy_count",
+          "type": "supplemental_bool",
+          "key": "within_family_ssy_account_limit",
+          "expected": true,
+          "mandatory": true,
+          "label": "Within family account limit (max 2 girl children; twins/triplets exception applies)",
+          "question": {
+            "en": "Does your family have fewer than 2 existing SSY accounts (or qualify under the twins/triplets exception)?",
+            "mr": "तुमच्या कुटुंबात आधीपासून २ पेक्षा कमी SSY खाती आहेत का (जुळ्या/तिळ्यांचा अपवाद लागू असल्यास होय)?",
+            "hi": "क्या आपके परिवार में 2 से कम मौजूदा SSY खाते हैं (जुड़वाँ/तिड़वाँ अपवाद लागू होने पर हाँ चुनें)?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nmmss",
+      "short_name": "NMMSS",
+      "name": {
+        "en": "National Means-cum-Merit Scholarship Scheme (NMMSS)",
+        "mr": "राष्ट्रीय आर्थिक दुर्बल घटक शिष्यवृत्ती योजना (NMMSS)",
+        "hi": "राष्ट्रीय आय एवं योग्यता आधारित छात्रवृत्ति योजना (NMMSS)"
+      },
+      "ministry": "Ministry of Education",
+      "department": "Department of School Education and Literacy",
+      "jurisdiction": "Central (All India — Govt/Aided/Local body schools)",
+      "level": "central",
+      "citizen_categories": ["children_adolescents", "students_youth"],
+      "target_occupations": ["student"],
+      "benefits": {
+        "en": "Scholarship of Rs. 12,000 per annum (Rs. 1,000/month) from Class IX to Class XII via DBT on National Scholarship Portal.",
+        "mr": "इयत्ता ९ वी ते १२ वी साठी वार्षिक Rs. 12,000 (Rs. 1,000/महिना) थेट बँक खात्यात (NSP पोर्टल).",
+        "hi": "कक्षा 9 से 12 तक प्रति वर्ष Rs. 12,000 (Rs. 1,000/माह) राष्ट्रीय छात्रवृत्ति पोर्टल (NSP) से DBT द्वारा।"
+      },
+      "required_documents": ["identity_proof", "income_certificate", "education_certificate", "bank_passbook"],
+      "document_notes": "Caste/disability certificates required if claiming relaxation.",
+      "application_steps": [
+        "Qualify in the state-level NMMSS selection test (MAT + SAT).",
+        "Ensure family annual income certificate is within Rs. 3,50,000.",
+        "Apply/renew through the National Scholarship Portal (NSP)."
+      ],
+      "official_application_url": "https://www.myscheme.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://dsel.education.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify current academic year NSP window on myscheme.gov.in / scholarships.gov.in.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Annual state exam & NSP portal deadlines apply.",
+      "rules": [
+        {
+          "id": "nmmss_cat",
+          "type": "category_any",
+          "values": ["students_youth", "children_adolescents"],
+          "mandatory": true,
+          "label": "Student or Children/Adolescents category"
+        },
+        {
+          "id": "nmmss_occ",
+          "type": "occupation_any",
+          "values": ["student"],
+          "mandatory": true,
+          "label": "Occupation includes Student"
+        },
+        {
+          "id": "nmmss_income",
+          "type": "income_max",
+          "value": 350000,
+          "mandatory": true,
+          "label": "Parental/family annual income up to Rs. 3,50,000"
+        },
+        {
+          "id": "nmmss_school",
+          "type": "supplemental_bool",
+          "key": "attends_govt_or_aided_school_class9_to_12",
+          "expected": true,
+          "mandatory": true,
+          "label": "Regular student (Class IX–XII) in Govt/Aided/Local body school (not KVS/JNV/private)",
+          "question": {
+            "en": "Is the student enrolled regularly in Class IX–XII at a Government, Government-aided, or local body school (excluding KVS, JNV, and private schools)?",
+            "mr": "विद्यार्थी शासकीय, अनुदानित किंवा स्थानिक स्वराज्य संस्थेच्या शाळेत (इ. ९ ते १२) नियमित शिकत आहे का (KVS/JNV/खाजगी वगळून)?",
+            "hi": "क्या छात्र सरकारी, सरकारी सहायता प्राप्त या स्थानीय निकाय विद्यालय में कक्षा 9–12 का नियमित छात्र है (KVS/JNV/निजी छोड़कर)?"
+          }
+        },
+        {
+          "id": "nmmss_exam",
+          "type": "supplemental_bool",
+          "key": "cleared_nmmss_selection_test",
+          "expected": true,
+          "mandatory": true,
+          "label": "Cleared state NMMSS selection test (MAT & SAT)",
+          "question": {
+            "en": "Has the student cleared the state-level NMMSS selection examination (MAT & SAT)?",
+            "mr": "विद्यार्थ्याने राज्यस्तरीय NMMSS परीक्षा (MAT व SAT) उत्तीर्ण केली आहे का?",
+            "hi": "क्या छात्र ने राज्य-स्तरीय NMMSS चयन परीक्षा (MAT एवं SAT) उत्तीर्ण की है?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pmkvy-4",
+      "short_name": "PMKVY 4.0",
+      "name": {
+        "en": "Pradhan Mantri Kaushal Vikas Yojana 4.0 (PMKVY)",
+        "mr": "प्रधानमंत्री कौशल्य विकास योजना ४.० (PMKVY)",
+        "hi": "प्रधानमंत्री कौशल विकास योजना 4.0 (PMKVY)"
+      },
+      "ministry": "Ministry of Skill Development and Entrepreneurship",
+      "department": "Skill Development and Entrepreneurship",
+      "jurisdiction": "Central (All India)",
+      "level": "central",
+      "citizen_categories": ["students_youth", "unorganised_daily_wage_workers", "women", "persons_with_disabilities"],
+      "target_occupations": ["student", "unemployed_seeking_work", "daily_wage_worker", "artisan_craftsperson", "gig_delivery_worker"],
+      "benefits": {
+        "en": "Free industry-aligned short-term skill training and Recognition of Prior Learning (RPL), nationally recognized NSQF certificate, on-the-job training exposure, and placement assistance.",
+        "mr": "मोफत उद्योग-केंद्रित कौशल्य प्रशिक्षण, राष्ट्रीय मान्यताप्राप्त प्रमाणपत्र आणि रोजगार मार्गदर्शन.",
+        "hi": "निःशुल्क उद्योग-आधारित कौशल प्रशिक्षण, राष्ट्रीय स्तर का NSQF प्रमाण पत्र और प्लेसमेंट सहायता।"
+      },
+      "required_documents": ["identity_proof", "education_certificate", "bank_passbook"],
+      "document_notes": "Aadhaar and Aadhaar-linked mobile number required on Skill India Digital Hub.",
+      "application_steps": [
+        "Register on Skill India Digital Hub (skillindiadigital.gov.in).",
+        "Pick an eligible short-term or RPL job role matching your background.",
+        "Complete training and assessment to receive NSQF certification."
+      ],
+      "official_application_url": "https://www.skillindiadigital.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://www.skillindiadigital.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify current batch availability and course-specific age/education rules on skillindiadigital.gov.in.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Rolling batch admissions across training centres.",
+      "rules": [
+        {
+          "id": "pmkvy_age",
+          "type": "age_range",
+          "min": 15,
+          "max": 45,
+          "mandatory": true,
+          "label": "Age between 15 and 45 years (some industrial roles require 18+)"
+        },
+        {
+          "id": "pmkvy_citizen",
+          "type": "supplemental_bool",
+          "key": "is_indian_citizen",
+          "expected": true,
+          "mandatory": true,
+          "label": "Indian citizen",
+          "question": {
+            "en": "Is the applicant an Indian citizen meeting the basic educational prerequisite for the chosen skill role?",
+            "mr": "अर्जदार भारतीय नागरिक असून निवडलेल्या अभ्यासक्रमाची मूलभूत पात्रता पूर्ण करतो का?",
+            "hi": "क्या आवेदक भारतीय नागरिक है और चुने गए कौशल कोर्स की बुनियादी योग्यता पूरी करता है?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pm-sym",
+      "short_name": "PM-SYM",
+      "name": {
+        "en": "Pradhan Mantri Shram Yogi Maan-dhan (PM-SYM)",
+        "mr": "प्रधानमंत्री श्रम योगी मानधन योजना (PM-SYM)",
+        "hi": "प्रधानमंत्री श्रम योगी मान-धन योजना (PM-SYM)"
+      },
+      "ministry": "Ministry of Labour and Employment",
+      "department": "Labour and Employment",
+      "jurisdiction": "Central (All India)",
+      "level": "central",
+      "citizen_categories": ["unorganised_daily_wage_workers", "farmers_agricultural_workers"],
+      "target_occupations": ["daily_wage_worker", "construction_worker", "domestic_worker", "street_vendor", "agricultural_worker", "artisan_craftsperson", "gig_delivery_worker"],
+      "benefits": {
+        "en": "Voluntary contributory pension providing minimum assured Rs. 3,000/month after age 60, with 50:50 matching government contribution and 50% family pension to spouse.",
+        "mr": "वय ६० नंतर किमान Rs. 3,000/महिना निश्चित पेन्शन (सरकारचे ५०% समान योगदान व जोडीदारास ५०% कुटुंब पेन्शन).",
+        "hi": "60 वर्ष की आयु के बाद न्यूनतम Rs. 3,000/माह सुनिश्चित पेंशन (50:50 सरकारी योगदान और जीवनसाथी को 50% पारिवारिक पेंशन)।"
+      },
+      "required_documents": ["identity_proof", "bank_passbook", "worker_registration"],
+      "document_notes": "Aadhaar and savings/Jan-Dhan bank account with IFSC for auto-debit are required; enrol via CSC or maandhan.in.",
+      "application_steps": [
+        "Confirm monthly income is Rs. 15,000 or less (Rs. 1,80,000/year).",
+        "Visit the nearest CSC with Aadhaar and savings bank passbook.",
+        "Set up auto-debit mandate for age-based monthly contribution."
+      ],
+      "official_application_url": "https://labour.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://labour.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify current contribution table on labour.gov.in / myScheme.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Open rolling enrolment for ages 18 to 40.",
+      "rules": [
+        {
+          "id": "pmsym_cat",
+          "type": "category_any",
+          "values": ["unorganised_daily_wage_workers", "farmers_agricultural_workers"],
+          "mandatory": true,
+          "label": "Unorganised worker sector category"
+        },
+        {
+          "id": "pmsym_age",
+          "type": "age_range",
+          "min": 18,
+          "max": 40,
+          "mandatory": true,
+          "label": "Entry age 18 to 40 years"
+        },
+        {
+          "id": "pmsym_income",
+          "type": "income_max",
+          "value": 180000,
+          "mandatory": true,
+          "label": "Monthly income Rs. 15,000 or less (approx. Rs. 1,80,000/year)"
+        },
+        {
+          "id": "pmsym_tax",
+          "type": "income_tax_payer",
+          "expected": false,
+          "mandatory": true,
+          "label": "Not an income tax payer"
+        },
+        {
+          "id": "pmsym_social",
+          "type": "supplemental_bool",
+          "key": "covered_by_epfo_esic_nps",
+          "expected": false,
+          "mandatory": true,
+          "label": "Not covered under EPFO, ESIC, or NPS",
+          "question": {
+            "en": "Are you currently covered under statutory schemes like EPFO, ESIC, or NPS?",
+            "mr": "तुम्ही सध्या EPFO, ESIC किंवा NPS अंतर्गत नोंदणीकृत आहात का?",
+            "hi": "क्या आप वर्तमान में EPFO, ESIC या NPS के अंतर्गत आते हैं?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "e-shram",
+      "short_name": "e-Shram (NDUW)",
+      "name": {
+        "en": "e-Shram — National Database of Unorganised Workers",
+        "mr": "ई-श्रम — असंघटित कामगार राष्ट्रीय नोंदणी (NDUW)",
+        "hi": "ई-श्रम — असंगठित श्रमिक राष्ट्रीय डेटाबेस (NDUW)"
+      },
+      "ministry": "Ministry of Labour and Employment",
+      "department": "Labour and Employment",
+      "jurisdiction": "Central (All India)",
+      "level": "central",
+      "citizen_categories": ["unorganised_daily_wage_workers", "farmers_agricultural_workers"],
+      "target_occupations": ["daily_wage_worker", "construction_worker", "domestic_worker", "street_vendor", "agricultural_worker", "artisan_craftsperson", "gig_delivery_worker"],
+      "benefits": {
+        "en": "Free 12-digit UAN e-Shram card with PMSBY accidental insurance linkage (Rs. 2L death/total disability, Rs. 1L partial disability) and welfare scheme portability via myScheme.",
+        "mr": "मोफत १२-अंकी UAN ई-श्रम कार्ड, अपघात विमा जोडणी (PMSBY) आणि myScheme द्वारे कल्याणकारी योजनांची जोडणी.",
+        "hi": "निःशुल्क 12-अंकों का UAN ई-श्रम कार्ड, दुर्घटना बीमा (PMSBY) जुड़ाव और myScheme के माध्यम से योजनाओं तक पहुँच।"
+      },
+      "required_documents": ["identity_proof", "bank_passbook"],
+      "document_notes": "Aadhaar-linked active mobile number is required for OTP verification.",
+      "application_steps": [
+        "Visit eshram.gov.in or your nearest CSC.",
+        "Verify Aadhaar via OTP and enter occupation and bank details.",
+        "Download your free digital e-Shram UAN card."
+      ],
+      "official_application_url": "https://eshram.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://eshram.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify latest e-Shram One-Stop Solution updates on eshram.gov.in.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Rolling free registration.",
+      "rules": [
+        {
+          "id": "eshram_cat",
+          "type": "category_any",
+          "values": ["unorganised_daily_wage_workers", "farmers_agricultural_workers"],
+          "mandatory": true,
+          "label": "Unorganised worker sector category"
+        },
+        {
+          "id": "eshram_age",
+          "type": "age_range",
+          "min": 16,
+          "max": 59,
+          "mandatory": true,
+          "label": "Age between 16 and 59 years"
+        },
+        {
+          "id": "eshram_tax",
+          "type": "income_tax_payer",
+          "expected": false,
+          "mandatory": true,
+          "label": "Not an income tax payer"
+        },
+        {
+          "id": "eshram_epfo",
+          "type": "supplemental_bool",
+          "key": "covered_by_epfo_esic_nps",
+          "expected": false,
+          "mandatory": true,
+          "label": "Not a member of EPFO/ESIC",
+          "question": {
+            "en": "Are you an active member of EPFO or ESIC, or a government employee?",
+            "mr": "तुम्ही EPFO किंवा ESIC चे सक्रिय सदस्य अथवा सरकारी कर्मचारी आहात का?",
+            "hi": "क्या आप EPFO या ESIC के सक्रिय सदस्य या सरकारी कर्मचारी हैं?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pm-svanidhi",
+      "short_name": "PM SVANidhi",
+      "name": {
+        "en": "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)",
+        "mr": "पीएम स्वनिधी (फेरीवाला आत्मनिर्भर निधी)",
+        "hi": "पीएम स्वनिधि (स्ट्रीट वेंडर आत्मनिर्भर निधि)"
+      },
+      "ministry": "Ministry of Housing and Urban Affairs",
+      "department": "Urban Livelihoods",
+      "jurisdiction": "Central (All India — Urban Local Bodies & peri-urban)",
+      "level": "central",
+      "citizen_categories": ["unorganised_daily_wage_workers"],
+      "target_occupations": ["street_vendor"],
+      "benefits": {
+        "en": "Collateral-free graded working capital loans (first tranche Rs. 10,000–15,000 as per active guidelines, higher tranches on repayment), 7% p.a. interest subsidy, and digital cashback incentives.",
+        "mr": "विनातारण कार्यशील भांडवल कर्ज, वेळेवर परतफेडीवर ७% वार्षिक व्याज अनुदान आणि डिजिटल व्यवहार कॅशबॅक.",
+        "hi": "बिना गारंटी कार्यशील पूंजी ऋण, समय पर पुनर्भुगतान पर 7% वार्षिक ब्याज सब्सिडी और डिजिटल लेनदेन कैशबैक।"
+      },
+      "required_documents": ["identity_proof", "bank_passbook", "worker_registration"],
+      "document_notes": "Requires ULB Certificate of Vending / ID Card OR Letter of Recommendation (LoR) from ULB/TVC.",
+      "application_steps": [
+        "Verify survey status or request a Letter of Recommendation (LoR) from your ULB/TVC.",
+        "Prepare Aadhaar and bank passbook.",
+        "Apply online via official portal or at a CSC / lending institution."
+      ],
+      "official_application_url": "https://www.jansamarth.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://www.jansamarth.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify latest restructured tranche amounts and extension window on official MoHUA/JanSamarth portals.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Check current scheme extension dates before applying.",
+      "rules": [
+        {
+          "id": "sva_occ",
+          "type": "occupation_any",
+          "values": ["street_vendor"],
+          "mandatory": true,
+          "label": "Occupation includes Street Vendor / Hawker"
+        },
+        {
+          "id": "sva_ulb",
+          "type": "supplemental_bool",
+          "key": "vends_in_ulb_limits",
+          "expected": true,
+          "mandatory": true,
+          "label": "Vends within urban / peri-urban ULB limits",
+          "question": {
+            "en": "Do you vend goods or services within Urban Local Body (ULB) limits (including surrounding peri-urban areas)?",
+            "mr": "तुम्ही शहरी स्थानिक स्वराज्य संस्थेच्या (नगरपालिका/महानगरपालिका) हद्दीत व्यवसाय करता का?",
+            "hi": "क्या आप शहरी स्थानीय निकाय (ULB) की सीमा में (या निकटवर्ती पेरी-अर्बन क्षेत्र में) रेहड़ी-पटरी लगाते हैं?"
+          }
+        },
+        {
+          "id": "sva_doc",
+          "type": "supplemental_bool",
+          "key": "has_cov_or_lor",
+          "expected": true,
+          "mandatory": true,
+          "label": "Has Certificate of Vending (CoV) / ID card or ULB Letter of Recommendation (LoR)",
+          "question": {
+            "en": "Do you have a ULB Certificate of Vending / ID card, survey inclusion, or a Letter of Recommendation (LoR)?",
+            "mr": "तुमच्याकडे फेरीवाला प्रमाणपत्र (CoV), सर्वेक्षण नोंद किंवा शिफारस पत्र (LoR) आहे का?",
+            "hi": "क्या आपके पास वेंडिंग प्रमाण पत्र (CoV), सर्वेक्षण नाम या अनुशंसा पत्र (LoR) है?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ignoaps",
+      "short_name": "IGNOAPS",
+      "name": {
+        "en": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)",
+        "mr": "इंदिरा गांधी राष्ट्रीय वृद्धापकाळ निवृत्तीवेतन योजना (IGNOAPS)",
+        "hi": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना (IGNOAPS)"
+      },
+      "ministry": "Ministry of Rural Development",
+      "department": "National Social Assistance Programme (NSAP)",
+      "jurisdiction": "Central (with State/UT top-ups)",
+      "level": "central",
+      "citizen_categories": ["senior_citizens"],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Central baseline pension of Rs. 200/month (ages 60–79) or Rs. 500/month (age 80+); many states add state top-ups over and above the central share.",
+        "mr": "केंद्राचे किमान पेन्शन: वय ६०–७९ साठी Rs. 200/महिना आणि वय ८०+ साठी Rs. 500/महिना (अनेक राज्यांत अतिरिक्त राज्य हिस्सा मिळतो).",
+        "hi": "केंद्र की मूल पेंशन: आयु 60–79 हेतु Rs. 200/माह तथा 80+ हेतु Rs. 500/माह (कई राज्यों में अतिरिक्त राज्य सहायता जुड़ती है)।"
+      },
+      "required_documents": ["age_or_birth_certificate", "identity_proof", "address_proof", "ration_card", "bank_passbook"],
+      "document_notes": "BPL list inclusion or BPL certificate is mandatory.",
+      "application_steps": [
+        "Confirm household BPL status with local Panchayat / Municipal office.",
+        "Submit age proof, BPL proof, Aadhaar, and bank/post office passbook.",
+        "Apply via local Social Welfare office, UMANG, or NSAP channel."
+      ],
+      "official_application_url": "https://www.myscheme.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://www.umang.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Central baseline amounts cited; verify state-specific top-up and revised guidelines locally.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Rolling applications through local offices.",
+      "rules": [
+        {
+          "id": "ignoaps_cat",
+          "type": "category_any",
+          "values": ["senior_citizens"],
+          "mandatory": true,
+          "label": "Senior Citizens category"
+        },
+        {
+          "id": "ignoaps_age",
+          "type": "age_min",
+          "value": 60,
+          "mandatory": true,
+          "label": "Age 60 years or above"
+        },
+        {
+          "id": "ignoaps_bpl",
+          "type": "bpl_status",
+          "expected": true,
+          "mandatory": true,
+          "label": "Belongs to a Below Poverty Line (BPL) household"
+        }
+      ]
+    },
+    {
+      "id": "ab-pmjay-vay-vandana",
+      "short_name": "Vay Vandana (70+)",
+      "name": {
+        "en": "Ayushman Bharat PM-JAY — Vay Vandana Card (70+)",
+        "mr": "आयुष्मान भारत PM-JAY — वय वंदना कार्ड (७०+)",
+        "hi": "आयुष्मान भारत PM-JAY — वय वंदना कार्ड (70+)"
+      },
+      "ministry": "Ministry of Health and Family Welfare",
+      "department": "National Health Authority (NHA)",
+      "jurisdiction": "Central (All India — empanelled hospitals)",
+      "level": "central",
+      "citizen_categories": ["senior_citizens"],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Cashless hospitalization cover up to Rs. 5 lakh/year for all senior citizens aged 70+ regardless of income, covering pre-existing conditions from day one.",
+        "mr": "उत्पन्नाची अट नसताना ७०+ ज्येष्ठ नागरिकांसाठी वर्षाला Rs. 5 लाखांपर्यंत कॅशलेस रुग्णालय उपचार.",
+        "hi": "बिना किसी आय सीमा के 70+ वरिष्ठ नागरिकों को प्रति वर्ष Rs. 5 लाख तक कैशलेस अस्पताल उपचार।"
+      },
+      "required_documents": ["identity_proof", "age_or_birth_certificate"],
+      "document_notes": "Aadhaar e-KYC verifies age (70+). Aadhaar-linked mobile number needed for OTP.",
+      "application_steps": [
+        "Visit beneficiary.nha.gov.in, the Ayushman App, or a CSC / empanelled hospital Ayushman Mitra desk.",
+        "Complete Aadhaar e-KYC (OTP or biometric).",
+        "Confirm choice if already covered by CGHS/ECHS/CAPF and download card."
+      ],
+      "official_application_url": "https://beneficiary.nha.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://beneficiary.nha.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify state adoption status and official launch circular on beneficiary.nha.gov.in.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Rolling enrolment.",
+      "rules": [
+        {
+          "id": "vv_age",
+          "type": "age_min",
+          "value": 70,
+          "mandatory": true,
+          "label": "Age 70 years or above (universal, no income limit)"
+        },
+        {
+          "id": "vv_overlap",
+          "type": "supplemental_bool",
+          "key": "keeps_existing_cghs_echs_capf",
+          "expected": false,
+          "mandatory": true,
+          "label": "Not keeping simultaneous CGHS/ECHS/CAPF coverage (must opt for one)",
+          "question": {
+            "en": "Are you currently covered under CGHS, ECHS, or Ayushman CAPF and planning to keep that instead of switching to PM-JAY?",
+            "mr": "तुम्ही सध्या CGHS, ECHS किंवा CAPF अंतर्गत आहात आणि तेच सुरू ठेवणार आहात का?",
+            "hi": "क्या आप वर्तमान में CGHS, ECHS या CAPF से आच्छादित हैं और उसी को जारी रखना चाहते हैं?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "igndps",
+      "short_name": "IGNDPS",
+      "name": {
+        "en": "Indira Gandhi National Disability Pension Scheme (IGNDPS)",
+        "mr": "इंदिरा गांधी राष्ट्रीय दिव्यांग निवृत्तीवेतन योजना (IGNDPS)",
+        "hi": "इंदिरा गांधी राष्ट्रीय दिव्यांग पेंशन योजना (IGNDPS)"
+      },
+      "ministry": "Ministry of Rural Development",
+      "department": "National Social Assistance Programme (NSAP)",
+      "jurisdiction": "Central (with State/UT top-ups)",
+      "level": "central",
+      "citizen_categories": ["persons_with_disabilities"],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Central assistance pension of Rs. 300/month (ages 18–79) or Rs. 500/month (age 80+), plus state top-ups where applicable.",
+        "mr": "केंद्राचे पेन्शन: वय १८–७९ साठी Rs. 300/महिना आणि ८०+ साठी Rs. 500/महिना (राज्य हिस्सा वेगळा असू शकतो).",
+        "hi": "केंद्रीय पेंशन: आयु 18–79 हेतु Rs. 300/माह और 80+ हेतु Rs. 500/माह (लागू होने पर राज्य टॉप-अप सहित)।"
+      },
+      "required_documents": ["disability_certificate", "identity_proof", "age_or_birth_certificate", "ration_card", "bank_passbook"],
+      "document_notes": "Requires BPL proof and medical disability certificate certifying 80%+ severe/multiple disability.",
+      "application_steps": [
+        "Confirm UDID/Disability Certificate certifies 80% or higher disability.",
+        "Prepare BPL certificate, Aadhaar, age proof, and bank passbook.",
+        "Apply via UMANG, NSAP portal, or district social welfare office."
+      ],
+      "official_application_url": "https://www.umang.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://www.umang.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify state-specific top-up and dwarfism inclusion rules on myScheme / local social welfare office.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Rolling applications.",
+      "rules": [
+        {
+          "id": "igndps_cat",
+          "type": "category_any",
+          "values": ["persons_with_disabilities"],
+          "mandatory": true,
+          "label": "Persons with Disabilities category"
+        },
+        {
+          "id": "igndps_age",
+          "type": "age_min",
+          "value": 18,
+          "mandatory": true,
+          "label": "Age 18 years or above"
+        },
+        {
+          "id": "igndps_bpl",
+          "type": "bpl_status",
+          "expected": true,
+          "mandatory": true,
+          "label": "Below Poverty Line (BPL) household"
+        },
+        {
+          "id": "igndps_pct",
+          "type": "supplemental_number_min",
+          "key": "disability_percentage",
+          "min": 80,
+          "mandatory": true,
+          "label": "Severe/multiple disability percentage 80% or more",
+          "question": {
+            "en": "What is the certified disability percentage recorded on the Disability Certificate / UDID Card? (0–100)",
+            "mr": "दिव्यांग प्रमाणपत्र / UDID कार्डावरील प्रमाणित दिव्यांगत्वाची टक्केवारी किती आहे? (०–१००)",
+            "hi": "दिव्यांग प्रमाण पत्र / UDID कार्ड में दर्ज प्रमाणित दिव्यांगता प्रतिशत कितना है? (0–100)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "adip",
+      "short_name": "ADIP Scheme",
+      "name": {
+        "en": "ADIP — Assistance for Aids and Appliances for Persons with Disabilities",
+        "mr": "ADIP — दिव्यांग व्यक्तींसाठी सहाय्यक साधने व उपकरणे योजना",
+        "hi": "ADIP — दिव्यांगजनों हेतु सहायक उपकरण सहायता योजना"
+      },
+      "ministry": "Ministry of Social Justice and Empowerment",
+      "department": "Department of Empowerment of Persons with Disabilities (DEPwD)",
+      "jurisdiction": "Central (All India)",
+      "level": "central",
+      "citizen_categories": ["persons_with_disabilities", "children_adolescents", "senior_citizens"],
+      "target_occupations": [],
+      "benefits": {
+        "en": "100% subsidy for monthly income up to Rs. 22,500 (Rs. 2,70,000/yr) or 50% subsidy for Rs. 22,501–30,000/month (up to Rs. 3,60,000/yr) on standard aids (up to Rs. 15,000), high-end prostheses (up to Rs. 30,000), and motorized tricycles (up to Rs. 50,000 for 80%+ & age 16+).",
+        "mr": "उत्पन्नानुसार १००% किंवा ५०% अनुदानावर श्रवणयंत्र, कृत्रिम अवयव, व्हीलचेअर व इतर सहाय्यक साधने.",
+        "hi": "आय के अनुसार 100% या 50% सब्सिडी पर श्रवण यंत्र, कृत्रिम अंग, व्हीलचेयर व अन्य सहायक उपकरण।"
+      },
+      "required_documents": ["disability_certificate", "identity_proof", "income_certificate", "address_proof"],
+      "document_notes": "UDID Card / enrolment showing >= 40% benchmark disability required.",
+      "application_steps": [
+        "Keep UDID card (40%+ disability), Aadhaar, and income proof ready.",
+        "Apply via ARJUN portal (adip.depwd.gov.in) or district ALIMCO/DDRC camp.",
+        "Complete device assessment with the implementing agency."
+      ],
+      "official_application_url": "https://adip.depwd.gov.in/",
+      "source": {
+        "primary_reference": "https://www.myscheme.gov.in/",
+        "official_portal": "https://adip.depwd.gov.in/",
+        "verification_method": "public_web_reference_review"
+      },
+      "effective_date": null,
+      "effective_date_note": "Verify latest device cost ceiling revisions on adip.depwd.gov.in.",
+      "last_verified_date": "2026-12-28",
+      "verification_status": "reference_verified",
+      "deadline_note": "Rolling camp/portal applications.",
+      "rules": [
+        {
+          "id": "adip_cat",
+          "type": "category_any",
+          "values": ["persons_with_disabilities"],
+          "mandatory": true,
+          "label": "Persons with Disabilities category"
+        },
+        {
+          "id": "adip_income",
+          "type": "income_max",
+          "value": 360000,
+          "mandatory": true,
+          "label": "Monthly family income up to Rs. 30,000 (Rs. 3,60,000/year for 50% subsidy; Rs. 2,70,000/year for 100%)"
+        },
+        {
+          "id": "adip_pct",
+          "type": "supplemental_number_min",
+          "key": "disability_percentage",
+          "min": 40,
+          "mandatory": true,
+          "label": "Benchmark disability percentage 40% or more",
+          "question": {
+            "en": "What is the certified disability percentage recorded on the Disability Certificate / UDID Card? (0–100)",
+            "mr": "दिव्यांग प्रमाणपत्र / UDID कार्डावरील प्रमाणित दिव्यांगत्वाची टक्केवारी किती आहे? (०–१००)",
+            "hi": "दिव्यांग प्रमाण पत्र / UDID कार्ड में दर्ज प्रमाणित दिव्यांगता प्रतिशत कितना है? (0–100)"
+          }
+        }
+      ]
+    }
+  ]
+}
