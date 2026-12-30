@@ -11,14 +11,14 @@ from typing import Any
 
 from app.core.config import Settings
 from app.core.constants import LocaleCode
-from app.modules.document_validation.intelligence import analyze_documents
-from app.modules.eligibility_engine.engine import RuleBasedEligibilityEngine
+from app.modules.readiness.engine import build_readiness_report
+from app.modules.stark_ai.blueprint import build_plan
 from app.modules.stark_ai.client import StarkAIClient
 from app.schemas.phase3 import (
     DocumentEvidenceEntry,
     StarkAIEnvelope,
-    StarkBlueprintResponse,
 )
+from app.schemas.stark import StarkBlueprintResponse
 from app.schemas.profile import UniversalCitizenProfileInput
 
 
@@ -39,22 +39,19 @@ def build_application_blueprint(
     include_ai_explanation: bool = False,
 ) -> StarkBlueprintResponse:
     """Assemble the full 5-capability Application Architect blueprint."""
-    # 1. Authority: Deterministic Python eligibility engine (NEVER overridden by AI)
-    engine = RuleBasedEligibilityEngine()
-    evaluation = engine.evaluate_scheme(
+    # 1. Authority: the readiness engine runs the Python rules and document checks once.
+    report = build_readiness_report(
         profile=profile,
         scheme=scheme,
-        supplemental_answers=supplemental_answers or {},
+        verification_disclaimer=verification_disclaimer,
+        supplemental_answers=supplemental_answers,
+        document_evidence=document_evidence,
         locale=locale,
     )
+    evaluation = report.evaluation
 
     # 2. Document Intelligence (dynamic checklist, dependency map, consistency checker)
-    doc_report = analyze_documents(
-        profile=profile,
-        scheme=scheme,
-        evidence=document_evidence or [],
-        locale=locale,
-    )
+    doc_report = report.document_intelligence
 
     # Capability 1: Scheme Blueprint
     scheme_blueprint: dict[str, object] = {
@@ -107,7 +104,7 @@ def build_application_blueprint(
                 {
                     "step": step_num,
                     "phase": "prepare_certificate",
-                    "title": f"Prepare {node.label}",
+                    "title": node.label,
                     "status": node.status,
                     "depends_on": node.depends_on,
                     "detail": (
@@ -123,7 +120,7 @@ def build_application_blueprint(
             {
                 "step": step_num,
                 "phase": "apply",
-                "title": str(app_step),
+                "title": _pick(app_step, locale),
                 "status": "pending",
                 "depends_on": [],
                 "detail": f"Official portal: {evaluation.scheme.official_application_url}",
@@ -216,6 +213,7 @@ def build_application_blueprint(
         language_translator=language_translator,
         readiness_report=readiness_report,
         document_intelligence=doc_report,
+        application_blueprint=build_plan(report, scheme, locale),
         ai_narrative=ai_envelope,
         verification_disclaimer=verification_disclaimer,
     )

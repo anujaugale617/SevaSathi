@@ -1,4 +1,4 @@
-"""Document readiness & prerequisite checker (Phase 1 foundation)."""
+"""Document readiness & prerequisite checker (foundation)."""
 
 from __future__ import annotations
 

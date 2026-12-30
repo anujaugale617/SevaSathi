@@ -30,7 +30,6 @@ class ApiResponse(BaseModel, Generic[T]):
 class ModuleStatusItem(BaseModel):
     id: str
     name: str
-    phase: int
     status: str
     description: str
     metadata: dict[str, str | bool | int] = Field(default_factory=dict)

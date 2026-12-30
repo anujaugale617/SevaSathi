@@ -1,19 +1,20 @@
-"""Scheme Discovery & Deterministic Eligibility API routes (Phase 2)."""
+"""Scheme Discovery & Deterministic Eligibility API routes."""
 
 from __future__ import annotations
+
+from typing import Literal
 
 from fastapi import APIRouter, Header, HTTPException, Query, status
 
 from app.core.config import get_settings
+from app.core.ownership import resolve_request_profile
 from app.core.constants import VALID_CITIZEN_CATEGORY_IDS, VALID_OCCUPATION_IDS
 from app.modules.eligibility_engine.engine import (
     RuleBasedEligibilityEngine,
     detect_profile_conflicts,
 )
-from app.repositories.base import DatabaseNotConfiguredError
 from app.repositories.factory import (
     get_eligibility_audit_repository,
-    get_profile_repository,
     get_scheme_catalog_repository,
 )
 from app.repositories.postgres_db import DatabaseConnectionError
@@ -43,6 +44,7 @@ def _to_detail(raw: dict) -> SchemeDetail:
         department=str(raw["department"]),
         jurisdiction=str(raw["jurisdiction"]),
         level=str(raw.get("level", "central")),
+        states=list(raw.get("states") or []),
         citizen_categories=list(raw.get("citizen_categories", [])),
         target_occupations=list(raw.get("target_occupations", [])),
         benefits=raw["benefits"],
@@ -54,8 +56,11 @@ def _to_detail(raw: dict) -> SchemeDetail:
         last_verified_date=str(raw["last_verified_date"]),
         verification_status=str(raw["verification_status"]),
         deadline_note=raw.get("deadline_note"),
+        objective=raw.get("objective"),
+        benefit_types=list(raw.get("benefit_types") or []),
         document_notes=raw.get("document_notes"),
         application_steps=list(raw.get("application_steps", [])),
+        conditions=[r["label"] for r in raw.get("rules", [])],
         rules_count=len(raw.get("rules", [])),
     )
 
@@ -66,6 +71,8 @@ def list_schemes(
     category: str | None = Query(default=None, max_length=64),
     occupation: str | None = Query(default=None, max_length=64),
     jurisdiction: str | None = Query(default=None, max_length=64),
+    level: Literal["central", "state"] | None = None,
+    state: str | None = Query(default=None, max_length=64),
 ) -> ApiResponse[dict[str, object]]:
     if category and category not in VALID_CITIZEN_CATEGORY_IDS:
         raise HTTPException(
@@ -85,6 +92,8 @@ def list_schemes(
             occupation_id=occupation,
             query=q,
             jurisdiction=jurisdiction,
+            level=level,
+            state=state,
         )
         meta = loader.get_catalog_meta()
     except DatabaseConnectionError as exc:
@@ -123,35 +132,14 @@ def get_scheme_detail(scheme_id: str) -> ApiResponse[SchemeDetail]:
 @router.post("/eligibility/evaluate", response_model=ApiResponse[MultiSchemeFinderResponse])
 def evaluate_eligibility(
     request: EligibilityEvaluationRequest,
+    x_profile_token: str | None = Header(default=None, alias="X-Profile-Token"),
     accept_language: str | None = Header(default=None, alias="Accept-Language"),
 ) -> ApiResponse[MultiSchemeFinderResponse]:
     locale = resolve_locale(accept_language or request.preferred_language)
     settings = get_settings()
 
-    # Resolve profile either from active repository (in-memory or PostgreSQL) or inline payload
-    profile = request.profile
-    resolved_profile_id: str | None = request.profile_id if request.profile is None else None
-    if profile is None and request.profile_id:
-        try:
-            repo = get_profile_repository(settings)
-            record = repo.get(request.profile_id)
-        except (DatabaseNotConfiguredError, DatabaseConnectionError) as exc:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=str(exc),
-            ) from exc
-        if not record:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Profile '{request.profile_id}' not found.",
-            )
-        profile = record.profile
-
-    if profile is None:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Provide either profile_id or an inline profile object.",
-        )
+    resolved_profile_id = request.profile_id if request.profile is None else None
+    profile = resolve_request_profile(settings, request.profile_id, request.profile, x_profile_token, request.facts)
 
     if request.category_filter and request.category_filter not in VALID_CITIZEN_CATEGORY_IDS:
         raise HTTPException(
@@ -183,7 +171,7 @@ def evaluate_eligibility(
                 occupation_id=request.occupation_filter,
             )
             if not request.include_non_matching_categories and not request.category_filter:
-                cat_set = set(profile.citizen_categories)
+                cat_set = set(profile.citizen_categories) | profile._undetermined
                 schemes = [
                     s for s in schemes if cat_set.intersection(s.get("citizen_categories", []))
                 ]
@@ -203,7 +191,7 @@ def evaluate_eligibility(
 
     # Persist immutable PASS/FAIL/UNKNOWN audit rows when PostgreSQL is active
     audit_repo = get_eligibility_audit_repository(settings)
-    if audit_repo is not None:
+    if audit_repo is not None and request.facts is None:  # A conversation is not stored.
         try:
             audit_repo.record_evaluations(
                 profile_id=resolved_profile_id,

@@ -4,11 +4,15 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import type { LocaleCode, LocalizedText } from "@/types/profile";
 import { DICTIONARIES } from "./i18n";
 import type { Dictionary } from "./i18n/types";
+import { uiText, type UiKey } from "./i18n/ui";
 
 interface LanguageContextValue {
   locale: LocaleCode;
+  /** False until the saved language has been read, so pages do not load twice. */
+  ready: boolean;
   setLocale: (next: LocaleCode) => void;
   t: Dictionary;
+  u: (key: UiKey) => string;
   pick: (localized: LocalizedText) => string;
 }
 
@@ -18,6 +22,7 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<LocaleCode>("en");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
@@ -29,6 +34,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage access restrictions.
     }
+    setReady(true);
   }, []);
 
   const setLocale = (next: LocaleCode) => {
@@ -43,8 +49,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const value: LanguageContextValue = {
     locale,
+    ready,
     setLocale,
     t: DICTIONARIES[locale],
+    u: (key) => uiText(locale, key),
     pick: (localized: LocalizedText) => localized[locale] || localized.en,
   };
 

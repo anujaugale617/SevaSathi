@@ -3,31 +3,14 @@
 import React, { Suspense } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { ProfileWizard } from "@/components/ProfileWizard";
+import { Loading, PageIntro } from "@/components/ui";
 
 export default function ProfilePage() {
-  const { t } = useLanguage();
-
+  const { u } = useLanguage();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="mb-8 max-w-2xl">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#14534B]">
-          {t.profile.eyebrow}
-        </span>
-        <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-[#121826] sm:text-4xl">
-          {t.profile.title}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#525C6E] sm:text-base">
-          {t.profile.lead}
-        </p>
-      </div>
-
-      <Suspense
-        fallback={
-          <div className="rounded-2xl border border-[#E5E2D8] bg-white p-8 text-sm text-[#525C6E]">
-            Loading profile builder...
-          </div>
-        }
-      >
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <PageIntro title={u("profileTitle")} lead={u("profileLead")} />
+      <Suspense fallback={<Loading />}>
         <ProfileWizard />
       </Suspense>
     </div>

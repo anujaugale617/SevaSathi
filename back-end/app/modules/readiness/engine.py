@@ -1,4 +1,4 @@
-"""Phase 4 Application Readiness, Error Prevention, Deadline Tracking & Export engine."""
+"""Application Readiness, Error Prevention, Deadline Tracking & Export engine."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from app.modules.document_validation.intelligence import (
     analyze_documents,
 )
 from app.modules.eligibility_engine.engine import RuleBasedEligibilityEngine
-from app.schemas.phase3 import DocumentEvidenceEntry
+from app.schemas.phase3 import DocumentEvidenceEntry, DocumentIntelligenceReport
 from app.schemas.phase4 import (
     ApplicationReadinessReport,
     DeadlineItem,
@@ -20,8 +20,10 @@ from app.schemas.phase4 import (
     ErrorPreventionFinding,
     PrioritizedAction,
     ReadinessStage,
+    ScoreComponent,
 )
 from app.schemas.profile import UniversalCitizenProfileInput
+from app.schemas.scheme import SchemeEvaluationResponse
 
 _STAGE_LABELS: dict[ReadinessStage, dict[LocaleCode, str]] = {
     "ready_to_apply": {
@@ -60,7 +62,7 @@ def _pick(val: Any, locale: LocaleCode) -> str:
 
 def compute_deadline_item(scheme: dict[str, Any], locale: LocaleCode = "en") -> DeadlineItem:
     """Return strictly verified deadline state — never invents calendar dates."""
-    raw_deadline = scheme.get("verified_deadline_date") or scheme.get("deadline_date")
+    raw_deadline = (scheme.get("source") or {}).get("verified_deadline_date")
     note = str(scheme.get("deadline_note") or "Check official portal for current dates.")
     last_verified = str(scheme.get("last_verified_date") or "unknown")
     official_url = str(scheme.get("official_application_url") or "")
@@ -95,6 +97,40 @@ def compute_deadline_item(scheme: dict[str, Any], locale: LocaleCode = "en") -> 
         official_application_url=official_url,
         verification_status=ver_status,
     )
+
+
+def _score_components(
+    profile: UniversalCitizenProfileInput,
+    evaluation: SchemeEvaluationResponse,
+    documents: DocumentIntelligenceReport,
+) -> list[ScoreComponent]:
+    """How prepared the application is. This is not a chance of approval."""
+    unknown = profile._undetermined
+    income = profile.income
+    profile_facts = [
+        profile.age is not None,
+        bool(profile.location.state),
+        bool(profile.location.district),
+        "occupation" not in unknown,
+        income.annual_household_income_inr is not None or income.income_bracket is not None,
+    ]
+    conditions = evaluation.conditions
+    answered = [c for c in conditions if c.result != "UNKNOWN"]
+    status = {i.document_id: i.status for i in documents.checklist}
+    needed = {d for item in evaluation.scheme.required_documents for d in DOCUMENT_DEPENDENCIES.get(item, ())}
+    not_eligible = evaluation.outcome == "not_eligible"
+
+    def part(code: str, most: int, done: int, total: int) -> ScoreComponent:
+        share = done / total if total else 1
+        return ScoreComponent(code=code, points=int(most * share), max_points=most, done=done, total=total)  # type: ignore[arg-type]
+
+    return [
+        part("profile", 20, sum(profile_facts), len(profile_facts)),
+        # Preparing for a scheme whose rules are not met earns nothing here.
+        part("eligibility", 30, 0 if not_eligible else len(answered), len(conditions)),
+        part("documents", 40, documents.ready_count, documents.total_required),
+        part("prerequisites", 10, sum(status.get(d) == "available" for d in needed), len(needed)),
+    ]
 
 
 def build_readiness_report(
@@ -327,9 +363,8 @@ def build_readiness_report(
     for idx, act in enumerate(actions, start=1):
         act.order = idx
 
-    # Composite readiness score
-    elig_bonus = 40 if evaluation.outcome == "eligible" else (15 if evaluation.outcome == "more_info_required" else 0)
-    composite_score = max(0, min(100, round((doc_intel.readiness_score * 0.6) + elig_bonus)))
+    components = _score_components(profile, evaluation, doc_intel)
+    composite_score = sum(c.points for c in components)
 
     return ApplicationReadinessReport(
         generated_at=datetime.now(timezone.utc),
@@ -338,6 +373,7 @@ def build_readiness_report(
         readiness_stage=stage,
         readiness_stage_label=_STAGE_LABELS[stage].get(locale, _STAGE_LABELS[stage]["en"]),
         readiness_score=composite_score,
+        score_components=components,
         can_proceed_to_apply=can_proceed,
         evaluation=evaluation,
         document_intelligence=doc_intel,
@@ -365,6 +401,10 @@ def format_readiness_markdown(report: ApplicationReadinessReport) -> str:
         f"- **Can Proceed to Apply:** {'Yes' if report.can_proceed_to_apply else 'No'}",
         f"- **Eligibility Outcome (Python Authority):** {ev.outcome_label} (`{ev.outcome}`)",
         f"- **AI Override Allowed:** No (`ai_override_allowed: false`)",
+        "",
+        "",
+        "## Preparation Score (not a chance of approval)",
+        *[f"- {c.code}: {c.points}/{c.max_points} ({c.done} of {c.total})" for c in report.score_components],
         "",
         "## Benefits",
         _pick(sc.benefits, report.language),

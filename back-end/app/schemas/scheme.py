@@ -1,13 +1,16 @@
-"""Pydantic schemas for Scheme Discovery & Deterministic Eligibility Engine (Phase 2)."""
+"""Pydantic schemas for Scheme Discovery & Deterministic Eligibility Engine."""
 
 from __future__ import annotations
 
 from typing import Any, Literal
 
+from datetime import date
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.constants import LocaleCode
 from app.schemas.common import LocalizedText
+from app.schemas.facts import CitizenFacts
 from app.schemas.profile import UniversalCitizenProfileInput
 
 ConditionResult = Literal["PASS", "FAIL", "UNKNOWN"]
@@ -18,6 +21,11 @@ class SchemeSourceInfo(BaseModel):
     primary_reference: str
     official_portal: str
     verification_method: str
+    note: str | None = None
+    helpline: str | None = None
+    verified_deadline_date: date | None = None
+    guideline_url: str | None = None
+    references: list[str] = Field(default_factory=list)
 
 
 class SchemeSummary(BaseModel):
@@ -28,6 +36,7 @@ class SchemeSummary(BaseModel):
     department: str
     jurisdiction: str
     level: str
+    states: list[str] = Field(default_factory=list, description="Empty means all of India.")
     citizen_categories: list[str]
     target_occupations: list[str]
     benefits: LocalizedText
@@ -39,11 +48,14 @@ class SchemeSummary(BaseModel):
     last_verified_date: str
     verification_status: str
     deadline_note: str | None = None
+    objective: LocalizedText | None = None
+    benefit_types: list[str] = Field(default_factory=list)
 
 
 class SchemeDetail(SchemeSummary):
     document_notes: str | None = None
-    application_steps: list[str] = Field(default_factory=list)
+    application_steps: list[LocalizedText] = Field(default_factory=list)
+    conditions: list[LocalizedText] = Field(default_factory=list)
     rules_count: int = 0
 
 
@@ -58,6 +70,25 @@ class ConditionEvaluation(BaseModel):
     follow_up_question: str | None = None
     answer_key: str | None = None
     answer_type: Literal["boolean", "number"] | None = None
+    profile_field: str | None = Field(default=None, description="Profile answer that would settle an UNKNOWN.")
+    verification: Literal["not_applicable", "NEEDS_VERIFICATION"] = Field(
+        default="not_applicable",
+        description="A PASS that rests on the citizen's own word and must be proved with documents.",
+    )
+    evidence_documents: list[str] = Field(default_factory=list)
+
+
+class RelevanceFactor(BaseModel):
+    code: Literal["your_interest", "your_state", "your_work", "conditions_met", "documents_ready"]
+    points: int
+    max_points: int
+
+
+class Relevance(BaseModel):
+    """Why a scheme is listed higher. It never changes the eligibility result."""
+
+    score: int
+    factors: list[RelevanceFactor]
 
 
 class FollowUpQuestion(BaseModel):
@@ -88,15 +119,19 @@ class SchemeEvaluationResponse(BaseModel):
     documents: DocumentReadinessBreakdown
     conflicts: list[str] = Field(default_factory=list)
     ai_override_allowed: bool = False
+    needs_verification_count: int = 0
+    explanation: str = ""
+    relevance: Relevance | None = None
 
 
 class EligibilityEvaluationRequest(BaseModel):
-    """Accepts either an existing Phase 1 profile_id or an inline profile payload."""
+    """Accepts either an existing profile_id or an inline profile payload."""
 
     model_config = ConfigDict(extra="forbid")
 
     profile_id: str | None = Field(default=None, max_length=64)
     profile: UniversalCitizenProfileInput | None = None
+    facts: CitizenFacts | None = None
     scheme_ids: list[str] | None = Field(default=None, max_length=30)
     category_filter: str | None = Field(default=None, max_length=64)
     occupation_filter: str | None = Field(default=None, max_length=64)

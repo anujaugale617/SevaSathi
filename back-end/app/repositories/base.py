@@ -25,13 +25,19 @@ class CitizenProfileRepository(Protocol):
         self,
         payload: UniversalCitizenProfileInput,
         readiness: ProfileReadinessSummary,
+        owner_token_hash: str,
     ) -> UniversalCitizenProfileRecord:
         ...
 
-    def get(self, profile_id: str) -> UniversalCitizenProfileRecord | None:
+    def get_with_owner_hash(
+        self, profile_id: str
+    ) -> tuple[UniversalCitizenProfileRecord | None, str | None]:
         ...
 
-    def list_all(self, limit: int = 50) -> list[UniversalCitizenProfileRecord]:
+    def get_owner_token_hash(self, profile_id: str) -> str | None:
+        ...
+
+    def get(self, profile_id: str) -> UniversalCitizenProfileRecord | None:
         ...
 
     def update(

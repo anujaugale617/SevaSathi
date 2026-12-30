@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from app.core.config import get_settings
 from app.repositories.factory import get_database_status_label
@@ -13,10 +13,10 @@ router = APIRouter(tags=["health"])
 
 
 @router.get("/health", response_model=ApiResponse[dict[str, object]])
-def health_check() -> ApiResponse[dict[str, object]]:
+def health_check(response: Response) -> ApiResponse[dict[str, object]]:
     settings = get_settings()
     db_status = get_database_status_label(settings)
-    storage_mode = "postgresql" if settings.is_database_configured else "in_memory_phase1"
+    storage_mode = "postgresql" if settings.is_database_configured else "in_memory"
     db_connected = False
 
     if settings.is_database_configured:
@@ -27,11 +27,15 @@ def health_check() -> ApiResponse[dict[str, object]]:
             db_connected = False
             db_status = "postgresql_unreachable"
 
+    degraded = settings.database_backend == "postgresql" and not db_connected
+    if degraded:
+        response.status_code = 503
     return ApiResponse(
-        message="SEVA SATHI API is healthy.",
+        ok=not degraded,
+        message="Service degraded: database unavailable." if degraded else "SEVA SATHI API is healthy.",
         data={
+            "status": "degraded" if degraded else "healthy",
             "service": settings.app_name,
-            "phase": 1,
             "environment": settings.app_env,
             "database_status": db_status,
             "database_connected": db_connected,

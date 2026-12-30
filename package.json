@@ -1,0 +1,13 @@
+{
+  "name": "seva-sathi",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "typecheck": "npm --prefix front-end run typecheck",
+    "build": "npm --prefix front-end run build"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

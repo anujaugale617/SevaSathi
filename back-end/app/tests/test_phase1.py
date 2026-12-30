@@ -86,12 +86,12 @@ class SevaSathiPhase1Tests(unittest.TestCase):
     def test_01_root_and_health_startup(self) -> None:
         root = self.client.get("/")
         self.assertEqual(root.status_code, 200)
-        self.assertEqual(root.json()["phase"], 1)
+        self.assertNotIn("phase", root.json())
 
         health = self.client.get("/api/v1/health")
         self.assertEqual(health.status_code, 200)
         data = health.json()["data"]
-        self.assertEqual(data["database_status"], "unconfigured_awaiting_approval")
+        self.assertEqual(data["database_status"], "not_configured")
         self.assertFalse(data["gemini_configured"])
 
     def test_02_exact_seven_citizen_categories(self) -> None:
@@ -143,14 +143,15 @@ class SevaSathiPhase1Tests(unittest.TestCase):
         )
         self.assertEqual(create_res.status_code, 201)
         body = create_res.json()
-        self.assertIn("टप्पा १", body["message"])
+        self.assertEqual(body["message"], "तुमचे प्रोफाईल तयार झाले.")
         record = body["data"]
         pid = record["profile_id"]
-        self.assertEqual(record["storage_mode"], "in_memory_phase1")
+        owner = {"X-Profile-Token": record["owner_token"]}
+        self.assertEqual(record["storage_mode"], "in_memory")
         self.assertEqual(record["profile"]["csc_center_code"], "MH_CSC_104")
         self.assertEqual(record["readiness"]["readiness_stage"], "application_ready")
 
-        get_res = self.client.get(f"/api/v1/profiles/{pid}")
+        get_res = self.client.get(f"/api/v1/profiles/{pid}", headers=owner)
         self.assertEqual(get_res.status_code, 200)
 
         payload_update = _valid_sample_profile(
@@ -160,7 +161,7 @@ class SevaSathiPhase1Tests(unittest.TestCase):
                 {"document_id": "income_certificate", "status": "mismatch"},
             ],
         )
-        upd_res = self.client.put(f"/api/v1/profiles/{pid}", json=payload_update)
+        upd_res = self.client.put(f"/api/v1/profiles/{pid}", json=payload_update, headers=owner)
         self.assertEqual(upd_res.status_code, 200)
         self.assertEqual(upd_res.json()["data"]["readiness"]["documents_expired"], 1)
         self.assertEqual(upd_res.json()["data"]["readiness"]["documents_mismatch"], 1)
@@ -169,10 +170,10 @@ class SevaSathiPhase1Tests(unittest.TestCase):
             "application_ready",
         )
 
-        del_res = self.client.delete(f"/api/v1/profiles/{pid}")
+        del_res = self.client.delete(f"/api/v1/profiles/{pid}", headers=owner)
         self.assertEqual(del_res.status_code, 200)
-        after_del = self.client.get(f"/api/v1/profiles/{pid}")
-        self.assertEqual(after_del.status_code, 404)
+        after_del = self.client.get(f"/api/v1/profiles/{pid}", headers=owner)
+        self.assertEqual(after_del.status_code, 403)
 
     def test_05_validation_rejects_invalid_profiles(self) -> None:
         # Invalid citizen category
@@ -265,7 +266,7 @@ class SevaSathiPhase1Tests(unittest.TestCase):
         mod_res = self.client.get("/api/v1/modules/status")
         self.assertEqual(mod_res.status_code, 200)
         statuses = {m["id"]: m["status"] for m in mod_res.json()["data"]}
-        self.assertEqual(statuses["database"], "awaiting_approval")
+        self.assertEqual(statuses["database"], "not_configured")
         self.assertEqual(statuses["citizen_profile"], "active")
         self.assertEqual(len(CITIZEN_CATEGORIES), 7)
 

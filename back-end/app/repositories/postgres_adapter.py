@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime, timezone
+from time import monotonic
 from typing import Any
 from uuid import uuid4
 
-from app.modules.scheme_catalog.loader import SchemeCatalogLoader
+from app.modules.scheme_catalog.loader import SchemeCatalogLoader, filter_schemes
 from app.repositories.postgres_db import get_connection
 from app.schemas.profile import (
     DocumentItem,
+    EducationInfo,
     FamilyDetails,
     IncomeInfo,
     LocationInfo,
@@ -21,6 +23,10 @@ from app.schemas.profile import (
 from app.schemas.scheme import SchemeEvaluationResponse
 
 
+def _education_json(payload: UniversalCitizenProfileInput) -> str | None:
+    return json.dumps(payload.education.model_dump(mode="json"), ensure_ascii=False) if payload.education else None
+
+
 def _row_to_profile_record(
     row: dict[str, Any],
     categories: list[str],
@@ -28,6 +34,7 @@ def _row_to_profile_record(
     documents: list[dict[str, Any]],
 ) -> UniversalCitizenProfileRecord:
     profile = UniversalCitizenProfileInput(
+        details=row.get("details") or {},
         display_name=row.get("display_name"),
         preferred_language=row["preferred_language"],
         entry_mode=row["entry_mode"],
@@ -40,6 +47,7 @@ def _row_to_profile_record(
         location=LocationInfo(**row["location"]),
         income=IncomeInfo(**row["income"]),
         family=FamilyDetails(**row["family"]),
+        education=EducationInfo(**row["education"]) if row.get("education") else None,
         documents=[
             DocumentItem(
                 document_id=d["document_id"],
@@ -67,44 +75,6 @@ class PostgresCitizenProfileRepository:
 
     def __init__(self, database_url: str) -> None:
         self._database_url = database_url
-
-    def _fetch_relations(
-        self, cur: Any, profile_id: str
-    ) -> tuple[list[str], list[str], list[dict[str, Any]]]:
-        cur.execute(
-            """
-            SELECT pc.category_id
-            FROM public.profile_categories pc
-            JOIN public.citizen_categories cc ON cc.id = pc.category_id
-            WHERE pc.profile_id = %s
-            ORDER BY cc.display_order ASC
-            """,
-            (profile_id,),
-        )
-        categories = [str(r["category_id"]) for r in cur.fetchall()]
-
-        cur.execute(
-            """
-            SELECT occupation_id
-            FROM public.profile_occupations
-            WHERE profile_id = %s
-            ORDER BY occupation_id ASC
-            """,
-            (profile_id,),
-        )
-        occupations = [str(r["occupation_id"]) for r in cur.fetchall()]
-
-        cur.execute(
-            """
-            SELECT document_id, status, note
-            FROM public.profile_documents
-            WHERE profile_id = %s
-            ORDER BY document_id ASC
-            """,
-            (profile_id,),
-        )
-        documents = list(cur.fetchall())
-        return categories, occupations, documents
 
     def _sync_relations(
         self, cur: Any, profile_id: str, payload: UniversalCitizenProfileInput
@@ -158,25 +128,28 @@ class PostgresCitizenProfileRepository:
         self,
         payload: UniversalCitizenProfileInput,
         readiness: ProfileReadinessSummary,
+        owner_token_hash: str,
     ) -> UniversalCitizenProfileRecord:
         profile_id = f"ss_{uuid4().hex[:12]}"
         now = datetime.now(timezone.utc)
 
         with get_connection(self._database_url) as conn:
-            with conn.cursor() as cur:
+            with conn.pipeline(), conn.cursor() as cur:
                 cur.execute(
                     """
                     INSERT INTO public.citizen_profiles (
                         profile_id, created_at, updated_at, display_name,
                         preferred_language, entry_mode, csc_center_code,
                         date_of_birth, age, custom_occupation,
-                        location, income, family, consent_acknowledged, readiness
+                        location, income, family, consent_acknowledged, readiness,
+                        owner_token_hash, education, details
                     )
                     VALUES (
                         %s, %s, %s, %s,
                         %s, %s, %s,
                         %s, %s, %s,
-                        %s::jsonb, %s::jsonb, %s::jsonb, %s, %s::jsonb
+                        %s::jsonb, %s::jsonb, %s::jsonb, %s, %s::jsonb,
+                        %s, %s::jsonb, %s::jsonb
                     )
                     """,
                     (
@@ -195,6 +168,9 @@ class PostgresCitizenProfileRepository:
                         json.dumps(payload.family.model_dump(mode="json"), ensure_ascii=False),
                         payload.consent_acknowledged,
                         json.dumps(readiness.model_dump(mode="json"), ensure_ascii=False),
+                        owner_token_hash,
+                        _education_json(payload),
+                        json.dumps(payload.details.model_dump(mode="json")),
                     ),
                 )
                 self._sync_relations(cur, profile_id, payload)
@@ -209,38 +185,55 @@ class PostgresCitizenProfileRepository:
             readiness=readiness,
         )
 
-    def get(self, profile_id: str) -> UniversalCitizenProfileRecord | None:
+    def get_owner_token_hash(self, profile_id: str) -> str | None:
         with get_connection(self._database_url) as conn:
-            with conn.cursor() as cur:
+            with conn.pipeline(), conn.cursor() as cur:
                 cur.execute(
-                    "SELECT * FROM public.citizen_profiles WHERE profile_id = %s",
+                    "SELECT owner_token_hash FROM public.citizen_profiles WHERE profile_id = %s",
                     (profile_id,),
                 )
                 row = cur.fetchone()
-                if not row:
-                    return None
-                cats, occs, docs = self._fetch_relations(cur, profile_id)
-                return _row_to_profile_record(row, cats, occs, docs)
+                return row["owner_token_hash"] if row else None
 
-    def list_all(self, limit: int = 50) -> list[UniversalCitizenProfileRecord]:
-        capped = max(1, min(limit, 200))
-        with get_connection(self._database_url) as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT * FROM public.citizen_profiles
-                    ORDER BY updated_at DESC
-                    LIMIT %s
-                    """,
-                    (capped,),
-                )
-                rows = cur.fetchall()
-                records: list[UniversalCitizenProfileRecord] = []
-                for row in rows:
-                    pid = str(row["profile_id"])
-                    cats, occs, docs = self._fetch_relations(cur, pid)
-                    records.append(_row_to_profile_record(row, cats, occs, docs))
-                return records
+    def get(self, profile_id: str) -> UniversalCitizenProfileRecord | None:
+        return self.get_with_owner_hash(profile_id)[0]
+
+    def get_with_owner_hash(
+        self, profile_id: str
+    ) -> tuple[UniversalCitizenProfileRecord | None, str | None]:
+        # Pipelined: four reads cost one network round trip.
+        with get_connection(self._database_url) as conn, conn.pipeline():
+            row_cur = conn.execute(
+                "SELECT * FROM public.citizen_profiles WHERE profile_id = %s", (profile_id,)
+            )
+            cat_cur = conn.execute(
+                """
+                SELECT pc.category_id
+                FROM public.profile_categories pc
+                JOIN public.citizen_categories cc ON cc.id = pc.category_id
+                WHERE pc.profile_id = %s
+                ORDER BY cc.display_order ASC
+                """,
+                (profile_id,),
+            )
+            occ_cur = conn.execute(
+                "SELECT occupation_id FROM public.profile_occupations WHERE profile_id = %s ORDER BY occupation_id",
+                (profile_id,),
+            )
+            doc_cur = conn.execute(
+                "SELECT document_id, status, note FROM public.profile_documents WHERE profile_id = %s ORDER BY document_id",
+                (profile_id,),
+            )
+            row = row_cur.fetchone()
+            if not row:
+                return None, None
+            record = _row_to_profile_record(
+                row,
+                [str(r["category_id"]) for r in cat_cur.fetchall()],
+                [str(r["occupation_id"]) for r in occ_cur.fetchall()],
+                list(doc_cur.fetchall()),
+            )
+            return record, row["owner_token_hash"]
 
     def update(
         self,
@@ -266,7 +259,9 @@ class PostgresCitizenProfileRepository:
                         income = %s::jsonb,
                         family = %s::jsonb,
                         consent_acknowledged = %s,
-                        readiness = %s::jsonb
+                        readiness = %s::jsonb,
+                        education = %s::jsonb,
+                        details = %s::jsonb
                     WHERE profile_id = %s
                     RETURNING created_at
                     """,
@@ -284,6 +279,8 @@ class PostgresCitizenProfileRepository:
                         json.dumps(payload.family.model_dump(mode="json"), ensure_ascii=False),
                         payload.consent_acknowledged,
                         json.dumps(readiness.model_dump(mode="json"), ensure_ascii=False),
+                        _education_json(payload),
+                        json.dumps(payload.details.model_dump(mode="json")),
                         profile_id,
                     ),
                 )
@@ -291,7 +288,8 @@ class PostgresCitizenProfileRepository:
                 if not updated:
                     conn.rollback()
                     return None
-                self._sync_relations(cur, profile_id, payload)
+                with conn.pipeline():
+                    self._sync_relations(cur, profile_id, payload)
             conn.commit()
 
         return UniversalCitizenProfileRecord(
@@ -306,6 +304,12 @@ class PostgresCitizenProfileRepository:
     def delete(self, profile_id: str) -> bool:
         with get_connection(self._database_url) as conn:
             with conn.cursor() as cur:
+                # The FK only clears profile_id, which would leave the citizen's
+                # answers behind after they asked for deletion.
+                cur.execute(
+                    "DELETE FROM public.eligibility_evaluations WHERE profile_id = %s",
+                    (profile_id,),
+                )
                 cur.execute(
                     "DELETE FROM public.citizen_profiles WHERE profile_id = %s",
                     (profile_id,),
@@ -326,6 +330,7 @@ def _scheme_row_to_dict(row: dict[str, Any]) -> dict[str, Any]:
         "department": str(row["department"]),
         "jurisdiction": str(row["jurisdiction"]),
         "level": str(row["level"]),
+        "states": list(row.get("states") or []),
         "citizen_categories": list(row.get("citizen_categories") or []),
         "target_occupations": list(row.get("target_occupations") or []),
         "benefits": row["benefits"],
@@ -342,27 +347,34 @@ def _scheme_row_to_dict(row: dict[str, Any]) -> dict[str, Any]:
         "verification_status": str(row["verification_status"]),
         "deadline_note": row.get("deadline_note"),
         "rules": list(row.get("rules") or []),
+        **(row.get("details") or {}),
     }
 
 
+CATALOG_CACHE_SECONDS = 300
+_catalog_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+
+
 class PostgresSchemeCatalogRepository:
-    """PostgreSQL scheme catalog reader preserving full Phase 2 metadata traceability."""
+    """Public scheme catalog from PostgreSQL. Cached briefly: it holds no citizen data."""
 
     def __init__(self, database_url: str) -> None:
         self._database_url = database_url
         self._static_meta = SchemeCatalogLoader().get_catalog_meta()
 
-    def get_catalog_meta(self) -> dict[str, Any]:
+    def _all(self) -> list[dict[str, Any]]:
+        cached = _catalog_cache.get(self._database_url)
+        if cached and monotonic() - cached[0] < CATALOG_CACHE_SECONDS:
+            return cached[1]
         with get_connection(self._database_url) as conn:
-            with conn.cursor() as cur:
-                cur.execute("SELECT COUNT(*) AS cnt FROM public.schemes")
-                row = cur.fetchone()
-                count = int(row["cnt"]) if row else 0
-        return {
-            **self._static_meta,
-            "schemes_loaded": count,
-            "storage_mode": "postgresql",
-        }
+            rows = conn.execute("SELECT * FROM public.schemes ORDER BY sort_order ASC, id ASC").fetchall()
+        schemes = [_scheme_row_to_dict(r) for r in rows]
+        if schemes:
+            _catalog_cache[self._database_url] = (monotonic(), schemes)
+        return schemes
+
+    def get_catalog_meta(self) -> dict[str, Any]:
+        return {**self._static_meta, "schemes_loaded": len(self._all()), "storage_mode": "postgresql"}
 
     def get_schema_info(self) -> dict[str, object]:
         meta = self.get_catalog_meta()
@@ -372,51 +384,15 @@ class PostgresSchemeCatalogRepository:
             "status": "loaded" if int(meta["schemes_loaded"]) > 0 else "empty",
         }
 
-    def list_schemes(
-        self,
-        category_id: str | None = None,
-        occupation_id: str | None = None,
-        query: str | None = None,
-        jurisdiction: str | None = None,
-    ) -> list[dict[str, Any]]:
-        clauses: list[str] = []
-        params: list[Any] = []
-
-        if category_id:
-            clauses.append("%s = ANY(citizen_categories)")
-            params.append(category_id)
-        if occupation_id:
-            clauses.append("(cardinality(target_occupations) = 0 OR %s = ANY(target_occupations))")
-            params.append(occupation_id)
-        if jurisdiction:
-            clauses.append("jurisdiction ILIKE %s")
-            params.append(f"%{jurisdiction.strip()}%")
-        if query:
-            like = f"%{query.strip()}%"
-            clauses.append(
-                "(id ILIKE %s OR short_name ILIKE %s OR ministry ILIKE %s "
-                "OR department ILIKE %s OR name::text ILIKE %s OR benefits::text ILIKE %s)"
-            )
-            params.extend([like, like, like, like, like, like])
-
-        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        sql = f"SELECT * FROM public.schemes {where_sql} ORDER BY sort_order ASC, id ASC"
-
-        with get_connection(self._database_url) as conn:
-            with conn.cursor() as cur:
-                cur.execute(sql, params)
-                return [_scheme_row_to_dict(r) for r in cur.fetchall()]
+    def list_schemes(self, **filters: str | None) -> list[dict[str, Any]]:
+        return filter_schemes(self._all(), **filters)
 
     def get_scheme(self, scheme_id: str) -> dict[str, Any] | None:
-        with get_connection(self._database_url) as conn:
-            with conn.cursor() as cur:
-                cur.execute("SELECT * FROM public.schemes WHERE id = %s", (scheme_id,))
-                row = cur.fetchone()
-                return _scheme_row_to_dict(row) if row else None
+        return next((s for s in self._all() if s["id"] == scheme_id), None)
 
 
 class PostgresEligibilityAuditRepository:
-    """Stores immutable Phase 2 PASS/FAIL/UNKNOWN evaluation snapshots in PostgreSQL."""
+    """Stores immutable PASS/FAIL/UNKNOWN evaluation snapshots in PostgreSQL."""
 
     def __init__(self, database_url: str) -> None:
         self._database_url = database_url
@@ -434,7 +410,7 @@ class PostgresEligibilityAuditRepository:
         eval_ids: list[str] = []
         now = datetime.now(timezone.utc)
         with get_connection(self._database_url) as conn:
-            with conn.cursor() as cur:
+            with conn.pipeline(), conn.cursor() as cur:
                 for res in results:
                     eval_id = f"ev_{uuid4().hex[:14]}"
                     eval_ids.append(eval_id)

@@ -1,3 +1,5 @@
+import type { ApplicationBlueprint } from "./blueprint";
+import type { CitizenFacts } from "./interview";
 import type { DocumentStatus, LocaleCode, UniversalCitizenProfileInput } from "./profile";
 import type { EligibilityOutcome, SchemeSummary } from "./scheme";
 
@@ -102,6 +104,13 @@ export interface UploadValidationResponse {
   file_stored: boolean;
 }
 
+export interface ExplanationSections {
+  what_it_means: string;
+  why_it_matters: string;
+  required_documents: string[];
+  recommended_actions: string[];
+}
+
 export interface StarkAIEnvelope {
   status: GeminiStatus;
   configured: boolean;
@@ -110,6 +119,7 @@ export interface StarkAIEnvelope {
   capability: StarkCapability;
   language: LocaleCode;
   text: string | null;
+  sections: ExplanationSections | null;
   blocked_reason: string | null;
   error_detail: string | null;
   authority_notice: string;
@@ -125,6 +135,7 @@ export interface StarkStatusInfo {
 }
 
 export interface StarkBlueprintResponse {
+  application_blueprint: ApplicationBlueprint;
   scheme: SchemeSummary;
   language: LocaleCode;
   eligibility_outcome: EligibilityOutcome;
@@ -202,6 +213,7 @@ export interface StarkBlueprintResponse {
 
 export interface StarkBlueprintRequest {
   profile_id?: string | null;
+  facts?: CitizenFacts;
   profile?: UniversalCitizenProfileInput | null;
   scheme_id: string;
   supplemental_answers?: Record<string, boolean | number | string | null>;

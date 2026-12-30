@@ -1,4 +1,4 @@
-"""Phase 4 Application Readiness, Deadlines & Export API routes."""
+"""Application Readiness, Deadlines & Export API routes."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ from fastapi import APIRouter, Header, HTTPException, Query, status
 from fastapi.responses import PlainTextResponse
 
 from app.core.config import get_settings
+from app.core.ownership import resolve_request_profile
 from app.modules.readiness.engine import (
     build_readiness_report,
     compute_deadline_item,
     format_readiness_json,
     format_readiness_markdown,
 )
-from app.repositories.base import DatabaseNotConfiguredError
+from app.modules.stark_ai.blueprint import build_plan
 from app.repositories.factory import (
-    get_profile_repository,
     get_scheme_catalog_repository,
 )
 from app.repositories.postgres_db import DatabaseConnectionError
@@ -29,32 +29,11 @@ from app.services.localization import resolve_locale
 router = APIRouter(tags=["readiness & deadlines"])
 
 
-def _resolve_readiness(request: ReadinessRequest, accept_language: str | None) -> ApplicationReadinessReport:
+def _resolve_readiness(request: ReadinessRequest, accept_language: str | None, x_profile_token: str | None) -> tuple[ApplicationReadinessReport, dict]:
     settings = get_settings()
     locale = resolve_locale(accept_language or request.preferred_language)
 
-    profile = request.profile
-    if profile is None and request.profile_id:
-        try:
-            repo = get_profile_repository(settings)
-            rec = repo.get(request.profile_id)
-        except (DatabaseNotConfiguredError, DatabaseConnectionError) as exc:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=str(exc),
-            ) from exc
-        if not rec:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Profile '{request.profile_id}' not found.",
-            )
-        profile = rec.profile
-
-    if profile is None:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Provide either profile_id or an inline profile object.",
-        )
+    profile = resolve_request_profile(settings, request.profile_id, request.profile, x_profile_token, request.facts)
 
     try:
         loader = get_scheme_catalog_repository(settings)
@@ -72,7 +51,7 @@ def _resolve_readiness(request: ReadinessRequest, accept_language: str | None) -
             detail=f"Scheme '{request.scheme_id}' not found.",
         )
 
-    return build_readiness_report(
+    report = build_readiness_report(
         profile=profile,
         scheme=scheme,
         verification_disclaimer=str(meta.get("verification_disclaimer", "")),
@@ -80,25 +59,32 @@ def _resolve_readiness(request: ReadinessRequest, accept_language: str | None) -
         document_evidence=request.document_evidence,
         locale=locale,
     )
+    return report, scheme
 
 
 @router.post("/readiness/report", response_model=ApiResponse[ApplicationReadinessReport])
 def get_readiness_report(
     request: ReadinessRequest,
+    x_profile_token: str | None = Header(default=None, alias="X-Profile-Token"),
     accept_language: str | None = Header(default=None, alias="Accept-Language"),
 ) -> ApiResponse[ApplicationReadinessReport]:
-    report = _resolve_readiness(request, accept_language)
+    report, _ = _resolve_readiness(request, accept_language, x_profile_token)
     return ApiResponse(message="Application readiness report generated.", data=report)
 
 
 @router.post("/readiness/export")
 def export_readiness_report(
     request: ReadinessRequest,
-    export_format: str = Query(default="markdown", alias="format", pattern="^(markdown|json)$"),
+    export_format: str = Query(default="markdown", alias="format", pattern="^(markdown|json|blueprint)$"),
+    x_profile_token: str | None = Header(default=None, alias="X-Profile-Token"),
     accept_language: str | None = Header(default=None, alias="Accept-Language"),
 ) -> PlainTextResponse:
-    report = _resolve_readiness(request, accept_language)
-    if export_format == "json":
+    report, scheme = _resolve_readiness(request, accept_language, x_profile_token)
+    if export_format == "blueprint":
+        content = build_plan(report, scheme, report.language).model_dump_json(indent=2)
+        media = "application/json; charset=utf-8"
+        filename = f"seva-sathi-blueprint-{report.scheme_id}.json"
+    elif export_format == "json":
         content = format_readiness_json(report)
         media = "application/json; charset=utf-8"
         filename = f"seva-sathi-readiness-{report.scheme_id}.json"

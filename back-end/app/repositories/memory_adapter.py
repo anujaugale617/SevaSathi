@@ -1,8 +1,4 @@
-"""Phase 1 non-persistent in-memory repository adapter.
-
-This exists strictly for local Phase 1 validation and demos while waiting
-for explicit database selection (SQLite or PostgreSQL), credentials, and approval.
-"""
+"""Non-persistent in-memory repository, used only when no database is configured."""
 
 from __future__ import annotations
 
@@ -20,16 +16,18 @@ from app.schemas.profile import (
 class InMemoryCitizenProfileRepository:
     """Thread-safe ephemeral store — cleared whenever the server restarts."""
 
-    storage_mode: str = "in_memory_phase1"
+    storage_mode: str = "in_memory"
 
     def __init__(self) -> None:
         self._store: dict[str, UniversalCitizenProfileRecord] = {}
+        self._owner_hashes: dict[str, str] = {}
         self._lock = Lock()
 
     def create(
         self,
         payload: UniversalCitizenProfileInput,
         readiness: ProfileReadinessSummary,
+        owner_token_hash: str,
     ) -> UniversalCitizenProfileRecord:
         profile_id = f"ss_{uuid4().hex[:12]}"
         now = datetime.now(timezone.utc)
@@ -37,23 +35,28 @@ class InMemoryCitizenProfileRepository:
             profile_id=profile_id,
             created_at=now,
             updated_at=now,
-            storage_mode="in_memory_phase1",
+            storage_mode="in_memory",
             profile=payload,
             readiness=readiness,
         )
         with self._lock:
             self._store[profile_id] = record
+            self._owner_hashes[profile_id] = owner_token_hash
         return record
+
+    def get_with_owner_hash(
+        self, profile_id: str
+    ) -> tuple[UniversalCitizenProfileRecord | None, str | None]:
+        with self._lock:
+            return self._store.get(profile_id), self._owner_hashes.get(profile_id)
+
+    def get_owner_token_hash(self, profile_id: str) -> str | None:
+        with self._lock:
+            return self._owner_hashes.get(profile_id)
 
     def get(self, profile_id: str) -> UniversalCitizenProfileRecord | None:
         with self._lock:
             return self._store.get(profile_id)
-
-    def list_all(self, limit: int = 50) -> list[UniversalCitizenProfileRecord]:
-        with self._lock:
-            items = list(self._store.values())
-        items.sort(key=lambda r: r.updated_at, reverse=True)
-        return items[: max(1, min(limit, 200))]
 
     def update(
         self,
@@ -69,7 +72,7 @@ class InMemoryCitizenProfileRepository:
                 profile_id=existing.profile_id,
                 created_at=existing.created_at,
                 updated_at=datetime.now(timezone.utc),
-                storage_mode="in_memory_phase1",
+                storage_mode="in_memory",
                 profile=payload,
                 readiness=readiness,
             )
@@ -78,4 +81,5 @@ class InMemoryCitizenProfileRepository:
 
     def delete(self, profile_id: str) -> bool:
         with self._lock:
+            self._owner_hashes.pop(profile_id, None)
             return self._store.pop(profile_id, None) is not None

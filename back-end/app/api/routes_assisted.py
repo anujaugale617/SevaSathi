@@ -1,10 +1,11 @@
-"""Phase 4 CSC / Family Assisted Mode API routes (consent + token-scoped access)."""
+"""CSC / Family Assisted Mode API routes (consent + token-scoped access)."""
 
 from __future__ import annotations
 
 from fastapi import APIRouter, Header, HTTPException, Query, status
 
 from app.core.config import get_settings
+from app.core.ownership import require_owner
 from app.modules.readiness.engine import build_readiness_report
 from app.repositories.base import DatabaseNotConfiguredError
 from app.repositories.factory import (
@@ -32,6 +33,7 @@ router = APIRouter(prefix="/assisted", tags=["assisted mode"])
 )
 def create_assisted_session(
     request: AssistedSessionCreateRequest,
+    x_profile_token: str | None = Header(default=None, alias="X-Profile-Token"),
 ) -> ApiResponse[AssistedSessionCreatedResponse]:
     if not request.consent_granted:
         raise HTTPException(
@@ -40,20 +42,7 @@ def create_assisted_session(
         )
 
     settings = get_settings()
-    try:
-        profile_repo = get_profile_repository(settings)
-        existing = profile_repo.get(request.profile_id)
-    except (DatabaseNotConfiguredError, DatabaseConnectionError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(exc),
-        ) from exc
-
-    if not existing:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Profile '{request.profile_id}' not found.",
-        )
+    require_owner(settings, request.profile_id, x_profile_token)
 
     try:
         session_repo = get_assisted_session_repository(settings)
@@ -70,39 +59,36 @@ def create_assisted_session(
     )
 
 
-@router.get("/sessions/{session_id}", response_model=ApiResponse[AssistedSessionPublic])
-def get_assisted_session(session_id: str) -> ApiResponse[AssistedSessionPublic]:
-    settings = get_settings()
-    try:
-        session = get_assisted_session_repository(settings).get(session_id)
-    except DatabaseConnectionError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(exc),
-        ) from exc
+def _require_session_owner(settings, session_id: str, token: str | None) -> AssistedSessionPublic:
+    """Only the citizen who owns the profile manages its sessions, never the helper."""
+    if not token:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Profile token required.")
+    session = get_assisted_session_repository(settings).get(session_id)
     if not session:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Assisted session not found.",
-        )
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Access denied.")
+    require_owner(settings, session.profile_id, token)
+    return session
+
+
+@router.get("/sessions/{session_id}", response_model=ApiResponse[AssistedSessionPublic])
+def get_assisted_session(
+    session_id: str,
+    x_profile_token: str | None = Header(default=None, alias="X-Profile-Token"),
+) -> ApiResponse[AssistedSessionPublic]:
+    session = _require_session_owner(get_settings(), session_id, x_profile_token)
     return ApiResponse(message="Assisted session status retrieved.", data=session)
 
 
 @router.post("/sessions/{session_id}/revoke", response_model=ApiResponse[AssistedSessionPublic])
-def revoke_assisted_session(session_id: str) -> ApiResponse[AssistedSessionPublic]:
+def revoke_assisted_session(
+    session_id: str,
+    x_profile_token: str | None = Header(default=None, alias="X-Profile-Token"),
+) -> ApiResponse[AssistedSessionPublic]:
     settings = get_settings()
-    try:
-        revoked = get_assisted_session_repository(settings).revoke(session_id)
-    except DatabaseConnectionError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(exc),
-        ) from exc
+    _require_session_owner(settings, session_id, x_profile_token)
+    revoked = get_assisted_session_repository(settings).revoke(session_id)
     if not revoked:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Assisted session not found.",
-        )
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Access denied.")
     return ApiResponse(
         message="Citizen consent revoked. Access token is immediately invalidated.",
         data=revoked,

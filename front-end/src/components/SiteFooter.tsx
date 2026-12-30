@@ -1,19 +1,39 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
-import { BrandMark } from "./Icons";
+
+const FILM_SOURCE = "https://commons.wikimedia.org/wiki/File:Weed_Invaders_-_Saving_India%27s_Backwaters.webm";
 
 export function SiteFooter() {
-  const { t } = useLanguage();
+  const { t, u } = useLanguage();
+  const link = "inline-flex min-h-11 items-center font-medium text-brand underline underline-offset-4";
+  const creditLink = "inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink";
   return (
-    <footer className="border-t border-[#E5E2D8] bg-[#FFFFFF]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <BrandMark className="h-6 w-6 shrink-0" />
-          <p className="text-sm font-medium text-[#121826]">{t.footer.line}</p>
+    <footer className="border-t border-line bg-white">
+      <div className="mx-auto max-w-6xl space-y-2 px-4 pb-24 pt-8 text-base sm:px-6">
+        <p className="font-semibold text-ink">{t.brand.name}</p>
+        <p className="max-w-2xl text-ink-muted">{u("footNote")}</p>
+        <div className="flex flex-wrap gap-x-6">
+          <Link href="/apply" className={link}>{u("applyTitle")}</Link>
+          <Link href="/readiness" className={link}>{u("checklistLink")}</Link>
+          <Link href="/csc" className={link}>{u("helperLink")}</Link>
+          <Link href="/credits" className={link}>{u("creditsTitle")}</Link>
         </div>
-        <p className="text-xs text-[#525C6E]">{t.footer.privacy}</p>
+        {/* The homepage film's licence requires this credit. Do not remove it. */}
+        <section aria-labelledby="media-credits" className="!mt-6 border-t border-line pt-5 text-sm text-ink-muted">
+          <h2 id="media-credits" className="font-semibold text-ink">{u("mediaCredits")}</h2>
+          <p lang="en" className="mt-2">Film: Oxlaey, edited, CC BY-SA 3.0</p>
+          <div className="flex flex-wrap gap-x-6">
+            <a href={FILM_SOURCE} target="_blank" rel="noopener noreferrer" className={creditLink}>
+              {u("mediaSource")}<span className="sr-only"> ({u("opensNew")})</span>
+            </a>
+            <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" className={creditLink}>
+              {u("mediaLicence")}: CC BY-SA 3.0<span className="sr-only"> ({u("opensNew")})</span>
+            </a>
+          </div>
+        </section>
       </div>
     </footer>
   );

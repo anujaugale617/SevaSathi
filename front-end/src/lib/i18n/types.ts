@@ -1,90 +1,26 @@
 export interface Dictionary {
+  errors: {
+    unreachable: string; timeout: string; invalid: string; server: string;
+    access: string; notFound: string; tooLarge: string; rateLimited: string;
+    aiUnavailable: string; retry: string; fieldInvalid: string;
+  };
   brand: {
     name: string;
     tagline: string;
-    phaseBadge: string;
+    badge: string;
   };
   nav: {
     home: string;
-    citizen: string;
     profile: string;
     schemes: string;
     stark: string;
-    readiness: string;
-    csc: string;
-    startProfile: string;
     languageLabel: string;
   };
-  home: {
-    eyebrow: string;
-    heroTitle: string;
-    heroLead: string;
-    primaryCta: string;
-    secondaryCta: string;
-    trustNote: string;
-    journeyTitle: string;
-    journeySubtitle: string;
-    step1Title: string;
-    step1Body: string;
-    step2Title: string;
-    step2Body: string;
-    step3Title: string;
-    step3Body: string;
-    categoriesTitle: string;
-    categoriesSubtitle: string;
-    categoryAction: string;
-    entryTitle: string;
-    citizenCardTitle: string;
-    citizenCardBody: string;
-    citizenCardCta: string;
-    cscCardTitle: string;
-    cscCardBody: string;
-    cscCardCta: string;
-    architectureTitle: string;
-    architectureSubtitle: string;
-  };
-  citizenHub: {
-    eyebrow: string;
-    title: string;
-    lead: string;
-    privacyTitle: string;
-    privacyBody: string;
-    chooseCategoryTitle: string;
-    chooseCategoryHint: string;
-    launchFullProfile: string;
-    whatIncludedTitle: string;
-    item1: string;
-    item2: string;
-    item3: string;
-    item4: string;
-  };
-  cscHub: {
-    eyebrow: string;
-    title: string;
-    lead: string;
-    deskCardTitle: string;
-    centerCodeLabel: string;
-    centerCodePlaceholder: string;
-    startAssistedBtn: string;
-    quickStartTitle: string;
-    sessionsTitle: string;
-    sessionsSubtitle: string;
-    refreshBtn: string;
-    noSessions: string;
-    offlineNote: string;
-    deleteBtn: string;
-    reminderTitle: string;
-    reminderBody: string;
-  };
   profile: {
-    eyebrow: string;
-    title: string;
-    lead: string;
     privacyBanner: string;
     stepLabels: [string, string, string, string, string, string];
     backBtn: string;
     nextBtn: string;
-    validateBtn: string;
     saveBtn: string;
     savingBtn: string;
     resetBtn: string;
@@ -125,33 +61,5 @@ export interface Dictionary {
       singleParentLabel: string;
       documentsHint: string;
     };
-    docStatuses: {
-      available: string;
-      missing: string;
-      expired: string;
-      mismatch: string;
-    };
-    summary: {
-      title: string;
-      completion: string;
-      stageStarter: string;
-      stageInProgress: string;
-      stageReady: string;
-      docsAvailable: string;
-      docsMissing: string;
-      docsExpired: string;
-      docsMismatch: string;
-      categoriesSelected: string;
-      occupationsSelected: string;
-      warningsTitle: string;
-      storageNotice: string;
-      savedSuccess: string;
-      profileIdLabel: string;
-      offlineFallbackNotice: string;
-    };
-  };
-  footer: {
-    line: string;
-    privacy: string;
   };
 }

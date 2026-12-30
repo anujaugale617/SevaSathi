@@ -1,4 +1,4 @@
-"""Canonical Phase 1 domain constants for SEVA SATHI.
+"""Canonical domain constants for SEVA SATHI.
 
 The seven citizen categories reflect the exact user-approved list:
 1. Women
@@ -16,6 +16,12 @@ from typing import Literal
 
 LocaleCode = Literal["en", "mr", "hi"]
 SUPPORTED_LOCALES: tuple[LocaleCode, ...] = ("en", "mr", "hi")
+
+DISCLAIMER: dict[LocaleCode, str] = {
+    "en": "SEVA SATHI is an independent citizen-assistance platform and is not a government website. Eligibility recommendations are preliminary. Final eligibility and approval are determined by the competent government authority.",
+    "hi": "सेवा साथी एक स्वतंत्र नागरिक सहायता मंच है, सरकारी वेबसाइट नहीं। पात्रता के सुझाव प्रारंभिक हैं। अंतिम पात्रता और मंज़ूरी सक्षम सरकारी प्राधिकरण तय करता है।",
+    "mr": "सेवा साथी हे स्वतंत्र नागरिक सहाय्य व्यासपीठ आहे, सरकारी संकेतस्थळ नाही. पात्रतेच्या शिफारसी प्राथमिक आहेत. अंतिम पात्रता आणि मंजुरी सक्षम सरकारी प्राधिकरण ठरवते.",
+}
 
 LOCALE_LABELS: dict[str, dict[str, str]] = {
     "en": {"code": "en", "label": "English", "native_label": "English"},
@@ -190,6 +196,26 @@ OCCUPATIONS: tuple[dict[str, object], ...] = (
     {
         "id": "animal_husbandry_dairy",
         "label": {"en": "Dairy / Livestock / Fishery", "mr": "दुग्धव्यवसाय / पशुपालन / मत्स्यव्यवसाय", "hi": "डेयरी / पशुपालन / मत्स्य पालन"},
+    },
+    {
+        "id": "teacher",
+        "label": {"en": "Teacher", "mr": "शिक्षक", "hi": "शिक्षक"},
+    },
+    {
+        "id": "government_employee",
+        "label": {"en": "Government Employee", "mr": "सरकारी कर्मचारी", "hi": "सरकारी कर्मचारी"},
+    },
+    {
+        "id": "small_business_owner",
+        "label": {"en": "Small Business Owner", "mr": "लघु उद्योजक / दुकानदार", "hi": "छोटे व्यवसाय के मालिक"},
+    },
+    {
+        "id": "entrepreneur",
+        "label": {"en": "Entrepreneur / Start-up", "mr": "उद्योजक / स्टार्टअप", "hi": "उद्यमी / स्टार्टअप"},
+    },
+    {
+        "id": "fisher",
+        "label": {"en": "Fisherman / Fish Worker", "mr": "मच्छीमार / मत्स्य कामगार", "hi": "मछुआरा / मत्स्य श्रमिक"},
     },
     {
         "id": "other",

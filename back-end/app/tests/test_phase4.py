@@ -167,11 +167,14 @@ class SevaSathiPhase4Tests(unittest.TestCase):
         res = self.client.get("/api/v1/deadlines")
         self.assertEqual(res.status_code, 200)
         items = res.json()["data"]
-        self.assertEqual(len(items), 14)
+        self.assertEqual(len(items), 24)
         for item in items:
-            self.assertIn(item["status"], {"rolling_no_fixed_cutoff", "verify_official_portal"})
-            self.assertIsNone(item["verified_deadline_date"])
-            self.assertIsNone(item["days_remaining"])
+            if item["scheme_id"] == "nmmss":  # The only scheme with a published closing date.
+                self.assertEqual(item["verified_deadline_date"], "2026-11-15")
+            else:
+                self.assertIn(item["status"], {"rolling_no_fixed_cutoff", "verify_official_portal"})
+                self.assertIsNone(item["verified_deadline_date"])
+                self.assertIsNone(item["days_remaining"])
             self.assertTrue(item["official_application_url"].startswith("https://"))
 
         # Verify unit logic for real verified future & past ISO dates
@@ -182,7 +185,7 @@ class SevaSathiPhase4Tests(unittest.TestCase):
                 "id": "demo",
                 "short_name": "Demo",
                 "name": {"en": "Demo", "mr": "Demo", "hi": "Demo"},
-                "verified_deadline_date": future_iso,
+                "source": {"verified_deadline_date": future_iso},
                 "last_verified_date": "2026-12-28",
                 "official_application_url": "https://www.myscheme.gov.in/",
             }
@@ -195,7 +198,7 @@ class SevaSathiPhase4Tests(unittest.TestCase):
                 "id": "demo",
                 "short_name": "Demo",
                 "name": {"en": "Demo", "mr": "Demo", "hi": "Demo"},
-                "verified_deadline_date": past_iso,
+                "source": {"verified_deadline_date": past_iso},
                 "last_verified_date": "2026-12-28",
                 "official_application_url": "https://www.myscheme.gov.in/",
             }
@@ -207,10 +210,12 @@ class SevaSathiPhase4Tests(unittest.TestCase):
         # Create a synthetic profile
         p_res = self.client.post("/api/v1/profiles", json=_ready_farmer())
         pid = p_res.json()["data"]["profile_id"]
+        owner = {"X-Profile-Token": p_res.json()["data"]["owner_token"]}
 
         # Reject without explicit consent
         no_consent = self.client.post(
             "/api/v1/assisted/sessions",
+            headers=owner,
             json={
                 "profile_id": pid,
                 "helper_mode": "csc_operator",
@@ -223,6 +228,7 @@ class SevaSathiPhase4Tests(unittest.TestCase):
         # Reject XSS helper_label
         xss_label = self.client.post(
             "/api/v1/assisted/sessions",
+            headers=owner,
             json={
                 "profile_id": pid,
                 "helper_mode": "family_member",
@@ -235,6 +241,7 @@ class SevaSathiPhase4Tests(unittest.TestCase):
         # Create valid session (with view_readiness scope)
         created = self.client.post(
             "/api/v1/assisted/sessions",
+            headers=owner,
             json={
                 "profile_id": pid,
                 "helper_mode": "family_member",
@@ -249,7 +256,7 @@ class SevaSathiPhase4Tests(unittest.TestCase):
         token = created.json()["data"]["access_token"]
 
         # Public session status must NOT expose token
-        pub = self.client.get(f"/api/v1/assisted/sessions/{sid}")
+        pub = self.client.get(f"/api/v1/assisted/sessions/{sid}", headers=owner)
         self.assertEqual(pub.status_code, 200)
         self.assertNotIn(token, pub.text)
         self.assertTrue(pub.json()["data"]["is_active"])
@@ -280,6 +287,7 @@ class SevaSathiPhase4Tests(unittest.TestCase):
         # Session with view_readiness ONLY (no read_profile) minimizes profile fields
         vr_only = self.client.post(
             "/api/v1/assisted/sessions",
+            headers=owner,
             json={
                 "profile_id": pid,
                 "helper_mode": "family_member",
@@ -306,6 +314,7 @@ class SevaSathiPhase4Tests(unittest.TestCase):
         # Session WITHOUT view_readiness scope rejected with 403
         limited = self.client.post(
             "/api/v1/assisted/sessions",
+            headers=owner,
             json={
                 "profile_id": pid,
                 "helper_mode": "csc_operator",
@@ -323,7 +332,11 @@ class SevaSathiPhase4Tests(unittest.TestCase):
         )
 
         # Revoke immediately invalidates token
-        rev = self.client.post(f"/api/v1/assisted/sessions/{sid}/revoke")
+        # The helper's own token must not be able to manage the session.
+        for headers in ({}, {"X-Profile-Token": token}, {"X-Assisted-Token": token}):
+            denied = self.client.post(f"/api/v1/assisted/sessions/{sid}/revoke", headers=headers)
+            self.assertIn(denied.status_code, (401, 403))
+        rev = self.client.post(f"/api/v1/assisted/sessions/{sid}/revoke", headers=owner)
         self.assertEqual(rev.status_code, 200)
         self.assertFalse(rev.json()["data"]["is_active"])
         self.assertEqual(
@@ -335,7 +348,7 @@ class SevaSathiPhase4Tests(unittest.TestCase):
         )
 
         # Cleanup
-        self.client.delete(f"/api/v1/profiles/{pid}")
+        self.client.delete(f"/api/v1/profiles/{pid}", headers=owner)
 
 
 if __name__ == "__main__":

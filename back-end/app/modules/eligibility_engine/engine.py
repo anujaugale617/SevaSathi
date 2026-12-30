@@ -1,4 +1,4 @@
-"""Deterministic Python Rule-Based Eligibility Engine (Phase 2).
+"""Deterministic Python Rule-Based Eligibility Engine.
 
 Key guarantees:
 - Evaluates every condition strictly as PASS, FAIL, or UNKNOWN.
@@ -7,6 +7,9 @@ Key guarantees:
     * Any mandatory FAIL -> not_eligible ("Not Eligible")
     * Zero FAIL and zero UNKNOWN -> eligible ("Eligible")
     * Zero FAIL and >= 1 UNKNOWN -> more_info_required ("More Information Required")
+- A PASS that rests only on the citizen's word is also marked NEEDS_VERIFICATION, with the
+  documents that prove it. It stays a PASS: only an authority can verify it.
+- Relevance orders the results. It never changes an outcome.
 - Zero AI override: pure deterministic Python evaluation.
 """
 
@@ -21,6 +24,8 @@ from app.schemas.scheme import (
     DocumentReadinessBreakdown,
     EligibilityOutcome,
     FollowUpQuestion,
+    Relevance,
+    RelevanceFactor,
     SchemeEvaluationResponse,
     SchemeSourceInfo,
     SchemeSummary,
@@ -33,6 +38,17 @@ _BRACKET_BOUNDS: dict[str, tuple[int, int | None]] = {
     "250k_to_500k": (250_000, 500_000),
     "500k_to_800k": (500_000, 800_000),
     "above_800k": (800_001, None),
+}
+
+# Which profile answer settles membership of a group.
+_CATEGORY_FIELD: dict[str, str] = {
+    "women": "gender",
+    "children_adolescents": "age",
+    "students_youth": "age",
+    "farmers_agricultural_workers": "occupation",
+    "unorganised_daily_wage_workers": "occupation",
+    "senior_citizens": "age",
+    "persons_with_disabilities": "disability",
 }
 
 _OUTCOME_LABELS: dict[EligibilityOutcome, dict[LocaleCode, str]] = {
@@ -51,6 +67,48 @@ _OUTCOME_LABELS: dict[EligibilityOutcome, dict[LocaleCode, str]] = {
         "mr": "अधिक माहिती आवश्यक",
         "hi": "अधिक जानकारी आवश्यक",
     },
+}
+
+
+# Documents that prove each kind of condition, unless a rule names its own "evidence".
+_EVIDENCE_BY_TYPE: dict[str, list[str]] = {
+    "age_min": ["age_or_birth_certificate"],
+    "age_range": ["age_or_birth_certificate"],
+    "income_max": ["income_certificate"],
+    "bpl_status": ["ration_card"],
+    "state_any": ["domicile_certificate"],
+    "supplemental_number_min": ["disability_certificate"],
+    "supplemental_bool": [],
+    "income_tax_payer": [],
+}
+_EVIDENCE_BY_KEY: dict[str, list[str]] = {
+    "owns_cultivable_land": ["land_record"],
+    "has_land_record_or_lease": ["land_record"],
+    "attends_govt_or_aided_school_class9_to_12": ["education_certificate"],
+    "has_girl_child_under_10": ["age_or_birth_certificate"],
+    "meets_pmuy_priority_category": ["ration_card"],
+    "has_cov_or_lor": ["worker_registration"],
+}
+
+_EXPLANATION: dict[LocaleCode, tuple[str, str, str, str]] = {
+    "en": (
+        "{met} of {total} published conditions are met.",
+        "{n} not met.",
+        "{n} still need an answer.",
+        "{n} must be proved with documents.",
+    ),
+    "hi": (
+        "{total} में से {met} प्रकाशित शर्तें पूरी हैं।",
+        "{n} पूरी नहीं हैं।",
+        "{n} का जवाब अभी बाकी है।",
+        "{n} को दस्तावेज़ों से साबित करना होगा।",
+    ),
+    "mr": (
+        "{total} पैकी {met} प्रकाशित अटी पूर्ण आहेत.",
+        "{n} पूर्ण नाहीत.",
+        "{n} चे उत्तर अजून बाकी आहे.",
+        "{n} कागदपत्रांनी सिद्ध कराव्या लागतील.",
+    ),
 }
 
 
@@ -107,6 +165,7 @@ def _to_scheme_summary(raw: dict[str, Any]) -> SchemeSummary:
         department=str(raw["department"]),
         jurisdiction=str(raw["jurisdiction"]),
         level=str(raw.get("level", "central")),
+        states=list(raw.get("states") or []),
         citizen_categories=list(raw.get("citizen_categories", [])),
         target_occupations=list(raw.get("target_occupations", [])),
         benefits=raw["benefits"],
@@ -118,6 +177,8 @@ def _to_scheme_summary(raw: dict[str, Any]) -> SchemeSummary:
         last_verified_date=str(raw["last_verified_date"]),
         verification_status=str(raw["verification_status"]),
         deadline_note=raw.get("deadline_note"),
+        objective=raw.get("objective"),
+        benefit_types=list(raw.get("benefit_types") or []),
     )
 
 
@@ -161,19 +222,128 @@ def _evaluate_rule(
     conflicts: list[str],
     locale: LocaleCode,
 ) -> ConditionEvaluation:
+    """Evaluate one rule, honouring alternatives, and mark what must be proved."""
+    result = _evaluate_with_alternative(rule, profile, supplemental, conflicts, locale)
+    kind = str(rule["type"])
+    if result.result != "PASS" or (kind not in _EVIDENCE_BY_TYPE and "evidence" not in rule):
+        return result
+    evidence = rule.get("evidence") or _EVIDENCE_BY_KEY.get(str(rule.get("key"))) or _EVIDENCE_BY_TYPE.get(kind, [])
+    return result.model_copy(
+        update={"verification": "NEEDS_VERIFICATION", "evidence_documents": result.evidence_documents or list(evidence)}
+    )
+
+
+def _evaluate_any_of(
+    rule: dict[str, Any],
+    profile: UniversalCitizenProfileInput,
+    supplemental: dict[str, Any],
+    conflicts: list[str],
+    locale: LocaleCode,
+) -> ConditionEvaluation:
+    """PASS if any part passes, FAIL only if every part fails."""
+    parts = [
+        _evaluate_rule({**part, "label": rule["label"]}, profile, supplemental, conflicts, locale)
+        for part in rule["rules"]
+    ]
+    for wanted in ("PASS", "UNKNOWN", "FAIL"):
+        # The last unknown part is asked first, so list the easiest question last.
+        for part in reversed(parts):
+            if part.result == wanted:
+                return part.model_copy(
+                    update={"rule_id": str(rule["id"]), "mandatory": bool(rule.get("mandatory", True))}
+                )
+    raise ValueError("any_of needs at least one rule.")
+
+
+def _evaluate_with_alternative(
+    rule: dict[str, Any],
+    profile: UniversalCitizenProfileInput,
+    supplemental: dict[str, Any],
+    conflicts: list[str],
+    locale: LocaleCode,
+) -> ConditionEvaluation:
+    if rule["type"] == "any_of":
+        return _evaluate_any_of(rule, profile, supplemental, conflicts, locale)
+    result = _evaluate_base_rule(rule, profile, supplemental, conflicts, locale)
+    key = rule.get("alternative_key")
+    if not key or result.result == "PASS":
+        return result
+    answer = supplemental.get(str(key))
+    if answer is True:
+        return result.model_copy(update={
+            "result": "PASS",
+            "actual": "Belongs to another listed eligible group",
+            "explanation": "Your answer meets another published way to qualify.",
+            "follow_up_question": None,
+            "answer_key": str(key),
+            "answer_type": "boolean",
+        })
+    if answer is None and result.result == "FAIL":
+        return result.model_copy(update={
+            "result": "UNKNOWN",
+            "explanation": "This limit is not met, but another published group may still qualify.",
+            "follow_up_question": _localized_text(rule.get("question"), locale),
+            "answer_key": str(key),
+            "answer_type": "boolean",
+        })
+    return result
+
+
+def _evaluate_base_rule(
+    rule: dict[str, Any],
+    profile: UniversalCitizenProfileInput,
+    supplemental: dict[str, Any],
+    conflicts: list[str],
+    locale: LocaleCode,
+) -> ConditionEvaluation:
     rule_id = str(rule["id"])
     rtype = str(rule["type"])
-    label = str(rule.get("label", rule_id))
+    label = _localized_text(rule.get("label"), locale) or rule_id
     mandatory = bool(rule.get("mandatory", True))
 
     has_income_conflict = any("Income conflict:" in c for c in conflicts)
     has_bpl_conflict = any("BPL conflict:" in c or "Income/BPL conflict:" in c for c in conflicts)
     has_age_conflict = any("Age conflict:" in c for c in conflicts)
 
+    def not_known(expected: str, field: str) -> ConditionEvaluation:
+        return ConditionEvaluation(
+            rule_id=rule_id,
+            label=label,
+            result="UNKNOWN",
+            mandatory=mandatory,
+            expected=expected,
+            actual="Not provided",
+            explanation="This has not been answered yet, so it cannot be checked.",
+            profile_field=field,
+        )
+
+    # 0. State of residence
+    if rtype == "state_any":
+        allowed = list(rule.get("values", []))
+        state = profile.location.state
+        expected = f"Any of: {', '.join(allowed)}"
+        if not state:
+            return not_known(expected, "state")
+        passed = state in allowed
+        return ConditionEvaluation(
+            rule_id=rule_id,
+            label=label,
+            result="PASS" if passed else "FAIL",
+            mandatory=mandatory,
+            expected=expected,
+            actual=state,
+            explanation=f"You said you live in {state}."
+            if passed
+            else f"This scheme is only for residents of {', '.join(allowed)}.",
+        )
+
     # 1. Citizen category match
     if rtype == "category_any":
         allowed = list(rule.get("values", []))
         matched = [c for c in profile.citizen_categories if c in allowed]
+        open_groups = [c for c in allowed if c in profile._undetermined]
+        if not matched and open_groups:
+            return not_known(f"Any of: {', '.join(allowed)}", _CATEGORY_FIELD[open_groups[0]])
         if matched:
             return ConditionEvaluation(
                 rule_id=rule_id,
@@ -197,6 +367,8 @@ def _evaluate_rule(
     # 2. Occupation match
     if rtype == "occupation_any":
         allowed = list(rule.get("values", []))
+        if "occupation" in profile._undetermined:
+            return not_known(f"Any of: {', '.join(allowed)}", "occupation")
         matched = [o for o in profile.occupations if o in allowed]
         if matched:
             return ConditionEvaluation(
@@ -231,6 +403,7 @@ def _evaluate_rule(
                 actual="Not provided",
                 explanation="Age or date of birth is missing, so this age rule cannot be confirmed yet.",
                 follow_up_question="Please provide your date of birth or exact age in years.",
+                profile_field="age",
             )
         if has_age_conflict:
             return ConditionEvaluation(
@@ -277,6 +450,7 @@ def _evaluate_rule(
                 actual="Not provided",
                 explanation="Age or date of birth is missing, so this age band cannot be checked.",
                 follow_up_question="Please provide your exact age or date of birth.",
+                profile_field="age",
             )
         if has_age_conflict:
             return ConditionEvaluation(
@@ -348,6 +522,18 @@ def _evaluate_rule(
                 explanation=f"Annual income Rs. {exact:,} exceeds the Rs. {max_inc:,} limit.",
             )
 
+        at_most = profile._income_at_most
+        if at_most is not None and at_most <= max_inc:
+            return ConditionEvaluation(
+                rule_id=rule_id,
+                label=label,
+                result="PASS",
+                mandatory=mandatory,
+                expected=f"<= Rs. {max_inc:,}/year",
+                actual=f"Up to Rs. {at_most:,}/year",
+                explanation=f"You said the income is up to Rs. {at_most:,}, which is within the Rs. {max_inc:,} limit.",
+            )
+
         # Fallback to bracket bounds if exact income not entered
         if brk in _BRACKET_BOUNDS:
             lo, hi = _BRACKET_BOUNDS[brk]
@@ -380,6 +566,7 @@ def _evaluate_rule(
                 actual=f"Bracket: {brk} (straddles limit)",
                 explanation=f"Income bracket '{brk}' crosses the Rs. {max_inc:,} cutoff. Enter exact annual income to confirm.",
                 follow_up_question=f"Enter your exact annual household income (INR) to verify whether it is Rs. {max_inc:,} or less.",
+                profile_field="annual_income",
             )
 
         return ConditionEvaluation(
@@ -391,11 +578,14 @@ def _evaluate_rule(
             actual="Not provided",
             explanation="Annual household income is missing.",
             follow_up_question="Provide annual household income in INR.",
+            profile_field="annual_income",
         )
 
     # 6. Income tax payer flag
     if rtype == "income_tax_payer":
         expected = bool(rule["expected"])
+        if "income_tax_payer" in profile._undetermined:
+            return not_known("Yes" if expected else "No", "income_tax_payer")
         actual = bool(profile.income.is_income_tax_payer)
         if actual == expected:
             return ConditionEvaluation(
@@ -441,6 +631,7 @@ def _evaluate_rule(
                 actual="Ration card unknown / BPL unchecked",
                 explanation="Ration card type is marked 'unknown', so BPL status cannot be assumed as a failure.",
                 follow_up_question="Does your household hold an official BPL / AAY card or BPL certificate?",
+                profile_field="ration_card",
             )
         actual = bool(profile.income.has_bpl_status)
         if actual == expected:
@@ -576,6 +767,40 @@ def _evaluate_rule(
     )
 
 
+def _explain(conditions: list[ConditionEvaluation], locale: LocaleCode) -> str:
+    counts = (
+        sum(c.result == "FAIL" for c in conditions),
+        sum(c.result == "UNKNOWN" for c in conditions),
+        sum(c.verification == "NEEDS_VERIFICATION" for c in conditions),
+    )
+    met, *rest = _EXPLANATION[locale]
+    parts = [met.format(met=sum(c.result == "PASS" for c in conditions), total=len(conditions))]
+    parts += [text.format(n=n) for text, n in zip(rest, counts) if n]
+    return " ".join(parts)
+
+
+def _relevance(
+    profile: UniversalCitizenProfileInput,
+    scheme: dict[str, Any],
+    conditions: list[ConditionEvaluation],
+    documents: DocumentReadinessBreakdown,
+) -> Relevance:
+    """Fixed points, so the order of the list can be explained to the citizen."""
+    met = sum(c.result == "PASS" for c in conditions) / max(1, len(conditions))
+    ready = len(documents.available) / max(1, len(documents.required))
+    topics = set(scheme.get("benefit_types") or [])
+    works = set(scheme.get("target_occupations") or [])
+    values = (
+        ("your_interest", 40 if topics & set(profile._interests) else 0, 40),
+        ("your_state", 15 if profile.location.state in (scheme.get("states") or []) else 0, 15),
+        ("your_work", 15 if works & set(profile.occupations) else 0, 15),
+        ("conditions_met", round(20 * met), 20),
+        ("documents_ready", round(10 * ready), 10),
+    )
+    factors = [RelevanceFactor(code=c, points=p, max_points=m) for c, p, m in values]  # type: ignore[arg-type]
+    return Relevance(score=sum(f.points for f in factors), factors=factors)
+
+
 class RuleBasedEligibilityEngine:
     """Deterministic Python eligibility engine with strict PASS/FAIL/UNKNOWN semantics."""
 
@@ -639,6 +864,9 @@ class RuleBasedEligibilityEngine:
             documents=doc_breakdown,
             conflicts=profile_conflicts,
             ai_override_allowed=False,
+            needs_verification_count=sum(1 for c in conditions if c.verification == "NEEDS_VERIFICATION"),
+            explanation=_explain(conditions, locale),
+            relevance=_relevance(profile, scheme, conditions, doc_breakdown),
         )
 
     def evaluate_profile(
@@ -659,7 +887,7 @@ class RuleBasedEligibilityEngine:
             )
             for s in schemes
         ]
-        # Order: Eligible first, then More Info Required, then Not Eligible
+        # Outcome from the rules always comes first; relevance only orders within it.
         rank = {"eligible": 0, "more_info_required": 1, "not_eligible": 2}
-        results.sort(key=lambda r: (rank[r.outcome], -r.matched_count, r.scheme.short_name))
+        results.sort(key=lambda r: (rank[r.outcome], -r.relevance.score, r.scheme.short_name))
         return results

@@ -1,1 +1,1 @@
-"""Core platform modules (Phase 1 contracts, Phase 2 full logic)."""
+"""Core platform modules (contracts, Phase 2 full logic)."""

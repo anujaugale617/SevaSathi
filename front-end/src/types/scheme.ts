@@ -3,6 +3,7 @@ import type {
   LocalizedText,
   UniversalCitizenProfileInput,
 } from "./profile";
+import type { CitizenFacts } from "./interview";
 
 export type ConditionResult = "PASS" | "FAIL" | "UNKNOWN";
 export type EligibilityOutcome =
@@ -14,6 +15,10 @@ export interface SchemeSourceInfo {
   primary_reference: string;
   official_portal: string;
   verification_method: string;
+  note?: string | null;
+  helpline?: string | null;
+  guideline_url?: string | null;
+  references: string[];
 }
 
 export interface SchemeSummary {
@@ -24,6 +29,7 @@ export interface SchemeSummary {
   department: string;
   jurisdiction: string;
   level: string;
+  states: string[];
   citizen_categories: string[];
   target_occupations: string[];
   benefits: LocalizedText;
@@ -35,11 +41,14 @@ export interface SchemeSummary {
   last_verified_date: string;
   verification_status: string;
   deadline_note: string | null;
+  objective: LocalizedText | null;
+  benefit_types: string[];
 }
 
 export interface SchemeDetail extends SchemeSummary {
   document_notes: string | null;
-  application_steps: string[];
+  application_steps: LocalizedText[];
+  conditions: LocalizedText[];
   rules_count: number;
 }
 
@@ -68,6 +77,15 @@ export interface ConditionEvaluation {
   follow_up_question: string | null;
   answer_key: string | null;
   answer_type: "boolean" | "number" | null;
+  profile_field: string | null;
+  verification: "not_applicable" | "NEEDS_VERIFICATION";
+  evidence_documents: string[];
+}
+
+export interface RelevanceFactor {
+  code: "your_interest" | "your_state" | "your_work" | "conditions_met" | "documents_ready";
+  points: number;
+  max_points: number;
 }
 
 export interface FollowUpQuestion {
@@ -97,12 +115,16 @@ export interface SchemeEvaluationResponse {
   follow_up_questions: FollowUpQuestion[];
   documents: DocumentReadinessBreakdown;
   conflicts: string[];
+  needs_verification_count: number;
+  explanation: string;
+  relevance: { score: number; factors: RelevanceFactor[] } | null;
   ai_override_allowed: boolean;
 }
 
 export interface EligibilityEvaluationRequest {
   profile_id?: string | null;
   profile?: UniversalCitizenProfileInput | null;
+  facts?: CitizenFacts;
   scheme_ids?: string[] | null;
   category_filter?: string | null;
   occupation_filter?: string | null;

@@ -8,12 +8,23 @@
 
 from __future__ import annotations
 
-from typing import Any
+import logging
+import time
+from typing import Any, TypeVar
+
+from pydantic import BaseModel, ValidationError
 
 from app.core.config import Settings
 from app.core.constants import LocaleCode
 from app.modules.stark_ai.prompts import build_capability_prompt, build_system_instruction
-from app.schemas.phase3 import StarkAIEnvelope, StarkCapability
+from app.schemas.phase3 import ExplanationSections, StarkAIEnvelope, StarkCapability
+
+logger = logging.getLogger("sevasathi")
+
+# Below the 45 s browser timeout, so citizens get our message and not a dead request.
+GEMINI_TIMEOUT_MS = 30_000
+
+ModelT = TypeVar("ModelT", bound=BaseModel)
 
 
 class StarkAIClient:
@@ -52,14 +63,6 @@ class StarkAIClient:
             ],
         }
 
-    def explain_placeholder(self, locale: LocaleCode = "en") -> dict[str, str]:
-        """Backward-compatible helper retained for Phase 1 tests."""
-        return {
-            "status": "ready" if self._configured else "awaiting_api_key",
-            "locale": locale,
-            "system_prompt_preview": build_system_instruction(locale).splitlines()[0],
-        }
-
     def generate(
         self,
         capability: StarkCapability,
@@ -82,50 +85,89 @@ class StarkAIClient:
                 ),
             )
 
+        prompt = build_capability_prompt(capability, context, user_question)
         try:
-            from google import genai
-            from google.genai import types
+            raw = self._call(prompt, build_system_instruction(locale), ExplanationSections)
+        except Exception as exc:
+            # Provider messages can echo request content or keys: record the type only.
+            logger.warning("Gemini request failed (%s).", type(exc).__name__)
+            return self._failed(capability, locale, "The AI provider could not complete the request.")
+        if not raw:
+            return self._failed(capability, locale, "The AI provider returned an incomplete response.")
 
-            client = genai.Client(api_key=self._api_key)
-            response = client.models.generate_content(
+        sections = _parse(raw, ExplanationSections)
+        return StarkAIEnvelope(
+            status="generated",
+            configured=True,
+            model=self._model,
+            capability=capability,
+            language=locale,
+            text=_as_text(sections) if sections else raw,
+            sections=sections,
+        )
+
+    def generate_json(
+        self, prompt: str, system_instruction: str, response_model: type[ModelT]
+    ) -> ModelT | None:
+        """Return a validated object, or None when AI is unavailable for any reason."""
+        if not self._configured:
+            return None
+        try:
+            return _parse(self._call(prompt, system_instruction, response_model), response_model)
+        except Exception as exc:
+            logger.warning("Gemini request failed (%s).", type(exc).__name__)
+            return None
+
+    def _call(self, prompt: str, system_instruction: str, response_model: type[BaseModel]) -> str:
+        from google import genai
+        from google.genai import errors, types
+
+        client = genai.Client(
+            api_key=self._api_key,
+            http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
+        )
+        def send():
+            return client.models.generate_content(
                 model=self._model,
-                contents=build_capability_prompt(capability, context, user_question),
+                contents=prompt,
                 config=types.GenerateContentConfig(
-                    system_instruction=build_system_instruction(locale),
+                    system_instruction=system_instruction,
                     temperature=0.2,
-                    max_output_tokens=1024,
+                    max_output_tokens=4096,
+                    response_mime_type="application/json",
+                    response_schema=response_model,
                 ),
             )
-            generated_text = (getattr(response, "text", None) or "").strip()
-            if not generated_text:
-                return StarkAIEnvelope(
-                    status="error_provider_unavailable",
-                    configured=True,
-                    model=self._model,
-                    capability=capability,
-                    language=locale,
-                    text=None,
-                    error_detail="Gemini returned an empty response.",
-                )
-            return StarkAIEnvelope(
-                status="generated",
-                configured=True,
-                model=self._model,
-                capability=capability,
-                language=locale,
-                text=generated_text,
-            )
-        except Exception as exc:
-            # Never leak API keys or raw credentials in error strings
-            msg = str(exc)
-            if self._api_key and self._api_key in msg:
-                msg = msg.replace(self._api_key, "[REDACTED]")
-            return StarkAIEnvelope(
-                status="error_provider_unavailable",
-                configured=True,
-                model=self._model,
-                capability=capability,
-                language=locale,
-                text=None,
-                error_detail=f"Gemini API request failed: {msg[:240]}",
-            )
+
+        try:
+            response = send()
+        except errors.ServerError:  # Brief provider overloads are common: try once more.
+            time.sleep(1)
+            response = send()
+        for candidate in getattr(response, "candidates", None) or []:
+            if candidate.finish_reason == types.FinishReason.MAX_TOKENS:
+                return ""  # Never show a citizen half an answer.
+        return (getattr(response, "text", None) or "").strip()
+
+    def _failed(self, capability: StarkCapability, locale: LocaleCode, detail: str) -> StarkAIEnvelope:
+        return StarkAIEnvelope(
+            status="error_provider_unavailable",
+            configured=True,
+            model=self._model,
+            capability=capability,
+            language=locale,
+            error_detail=detail,
+        )
+
+
+def _parse(raw: str, model: type[ModelT]) -> ModelT | None:
+    try:
+        return model.model_validate_json(raw)
+    except ValidationError:
+        return None
+
+
+def _as_text(sections: ExplanationSections) -> str:
+    parts = [sections.what_it_means, sections.why_it_matters]
+    parts += [f"- {item}" for item in sections.required_documents + sections.recommended_actions]
+    return "\n".join(part for part in parts if part)

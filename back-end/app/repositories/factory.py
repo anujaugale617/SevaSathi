@@ -40,8 +40,7 @@ def get_profile_repository(settings: Settings) -> CitizenProfileRepository:
 
     if backend == "sqlite":
         raise DatabaseNotConfiguredError(
-            "Database backend 'sqlite' is reserved for future integration. "
-            "Provide connection details and approval before enabling a persistent driver."
+            "Database backend 'sqlite' is not supported. Use 'postgresql'."
         )
 
     raise DatabaseNotConfiguredError(
@@ -83,7 +82,7 @@ def get_database_status_label(settings: Settings) -> str:
     if settings.database_backend == "postgresql":
         if settings.database_url.strip():
             return "connected_postgresql"
-        return "pending_approval_postgresql"
+        return "postgresql_not_configured"
     if settings.database_backend == "sqlite":
-        return "pending_approval_sqlite"
-    return "unconfigured_awaiting_approval"
+        return "sqlite_unsupported"
+    return "not_configured"

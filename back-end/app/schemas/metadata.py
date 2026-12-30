@@ -33,4 +33,3 @@ class PlatformMetadataResponse(BaseModel):
     document_statuses: list[str]
     states: list[str]
     database_status: str
-    phase: int

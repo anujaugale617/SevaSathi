@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from app.core.constants import VALID_DOCUMENT_IDS
 from app.schemas.profile import (
     ProfileReadinessSummary,
     UniversalCitizenProfileInput,
@@ -13,7 +12,7 @@ from app.services.localization import get_message
 def evaluate_profile_readiness(
     profile: UniversalCitizenProfileInput,
 ) -> ProfileReadinessSummary:
-    """Compute a transparent Phase 1 readiness summary without fabricating schemes."""
+    """Compute a transparent readiness summary without fabricating schemes."""
     locale = profile.preferred_language
     warnings: list[str] = []
 
@@ -41,8 +40,10 @@ def evaluate_profile_readiness(
         score += 18
     if profile.location.state and profile.location.district:
         score += 18
-    if profile.citizen_categories:
-        score += 16
+    if profile.display_name:
+        score += 8
+    if profile.education:
+        score += 8
     if profile.occupations:
         score += 14
     if profile.income.annual_household_income_inr is not None or profile.income.income_bracket:
@@ -50,11 +51,11 @@ def evaluate_profile_readiness(
     if profile.family.household_size >= 1:
         score += 8
 
-    # Up to 12 points from document readiness declarations
-    if profile.documents:
-        declared_ratio = min(1.0, len(profile.documents) / max(1, min(6, len(VALID_DOCUMENT_IDS))))
-        quality_ratio = available / max(1, len(profile.documents))
-        score += round((declared_ratio * 6) + (quality_ratio * 6))
+    # Optional sensitive categories and documents do not affect completion.
+    if profile.preferred_language:
+        score += 6
+    if profile.location.village_or_city:
+        score += 6
 
     completion_percent = max(0, min(100, score))
 
@@ -73,4 +74,30 @@ def evaluate_profile_readiness(
         documents_mismatch=mismatch,
         readiness_stage=stage,
         warnings=warnings,
+    )
+
+
+def profile_ai_facts(profile: UniversalCitizenProfileInput):
+    """Allowlist eligibility data; contact, address, name and DOB never leave here."""
+    from app.schemas.facts import CitizenFacts
+    from app.schemas.profile import _compute_age_from_dob
+    return CitizenFacts(
+        age=_compute_age_from_dob(profile.date_of_birth) if profile.date_of_birth else profile.age,
+        state=profile.location.state,
+        district=profile.location.district,
+        area_type=profile.location.area_type,
+        gender=profile.details.gender,
+        occupations=profile.occupations,
+        custom_occupation=profile.custom_occupation,
+        annual_income=profile.income.annual_household_income_inr,
+        income_bracket=profile.income.income_bracket if profile.income.annual_household_income_inr is None else None,
+        ration_card=None if profile.income.ration_card_type == "unknown" else profile.income.ration_card_type,
+        household_size=profile.family.household_size,
+        dependents=profile.family.dependents_count,
+        education_level=profile.education.level if profile.education else None,
+        course=profile.education.course if profile.education else None,
+        course_year=profile.education.year if profile.education else None,
+        institution_type=profile.education.institution_type if profile.education else None,
+        disability=True if profile.details.sensitive_consent and "persons_with_disabilities" in profile.citizen_categories else None,
+        documents={d.document_id: d.status for d in profile.documents},
     )

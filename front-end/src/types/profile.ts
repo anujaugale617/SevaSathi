@@ -55,7 +55,6 @@ export interface PlatformMetadata {
   document_statuses: DocumentStatus[];
   states: string[];
   database_status: string;
-  phase: number;
 }
 
 export interface LocationInfo {
@@ -91,7 +90,29 @@ export interface DocumentItem {
   note?: string | null;
 }
 
+export type EducationLevel = "below_10" | "class_10" | "class_12" | "diploma_iti" | "graduate" | "postgraduate";
+
+export interface EducationInfo {
+  level: EducationLevel;
+  course?: string | null;
+  year?: number | null;
+  institution_type?: "government" | "aided" | "private" | "other" | null;
+}
+
+export interface CitizenDetails {
+  mobile?: string | null;
+  email?: string | null;
+  gender?: "female" | "male" | "other" | null;
+  address?: string | null;
+  employment_status?: "student" | "employed" | "self_employed" | "unemployed" | "retired" | "other" | null;
+  income_source?: string | null;
+  household_structure?: "single" | "nuclear" | "joint" | "other" | null;
+  stark_consent: boolean;
+  sensitive_consent: boolean;
+}
+
 export interface UniversalCitizenProfileInput {
+  details?: CitizenDetails;
   display_name?: string | null;
   preferred_language: LocaleCode;
   entry_mode: EntryMode;
@@ -104,6 +125,7 @@ export interface UniversalCitizenProfileInput {
   location: LocationInfo;
   income: IncomeInfo;
   family: FamilyDetails;
+  education?: EducationInfo | null;
   documents: DocumentItem[];
   consent_acknowledged: boolean;
 }
@@ -125,15 +147,6 @@ export interface UniversalCitizenProfileRecord {
   storage_mode: string;
   profile: UniversalCitizenProfileInput;
   readiness: ProfileReadinessSummary;
-}
-
-export interface ModuleStatusItem {
-  id: string;
-  name: string;
-  phase: number;
-  status: string;
-  description: string;
-  metadata: Record<string, string | number | boolean>;
 }
 
 export interface ApiResponse<T> {

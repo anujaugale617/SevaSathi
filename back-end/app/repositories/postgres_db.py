@@ -10,19 +10,26 @@ Guarantees:
 from __future__ import annotations
 
 import json
+import logging
 import re
 from contextlib import contextmanager
+from threading import Lock
 from typing import Iterator
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import psycopg
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 from app.core.constants import CITIZEN_CATEGORIES, DOCUMENT_TYPES, OCCUPATIONS
 from app.modules.scheme_catalog.loader import SchemeCatalogLoader
 
 _SECRET_URL_RE = re.compile(r"(postgres(?:ql)?://)[^\s'\"<>]+", re.IGNORECASE)
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+class InvalidDatabaseUrl(ValueError):
+    """DATABASE_URL cannot be used."""
 
 
 def redact_secrets(text: str) -> str:
@@ -34,14 +41,17 @@ def normalize_postgres_url(raw_url: str) -> str:
     """Ensure scheme compatibility and enforce sslmode=require for external hosts."""
     url = raw_url.strip()
     if not url:
-        raise ValueError("DATABASE_URL is empty.")
+        raise InvalidDatabaseUrl("DATABASE_URL is empty.")
 
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        raise InvalidDatabaseUrl("DATABASE_URL is malformed.") from None
     scheme = parsed.scheme.lower()
     if scheme == "postgres":
         scheme = "postgresql"
     if scheme != "postgresql":
-        raise ValueError("DATABASE_URL must use the postgresql:// scheme.")
+        raise InvalidDatabaseUrl("DATABASE_URL must use the postgresql:// scheme.")
 
     host = (parsed.hostname or "").lower()
     query_items = dict(parse_qsl(parsed.query, keep_blank_values=False))
@@ -64,25 +74,52 @@ class DatabaseConnectionError(RuntimeError):
     """Sanitized wrapper for PostgreSQL connectivity errors (never leaks credentials)."""
 
 
-@contextmanager
-def get_connection(raw_url: str, connect_timeout: int = 10) -> Iterator[psycopg.Connection]:
-    """Open a short-lived SSL-safe PostgreSQL connection using dict rows."""
-    safe_url = normalize_postgres_url(raw_url)
-    try:
-        conn = psycopg.connect(
-            safe_url,
-            row_factory=dict_row,
-            connect_timeout=connect_timeout,
-        )
-    except Exception as exc:
-        raise DatabaseConnectionError(
-            f"Unable to connect to PostgreSQL: {redact_secrets(str(exc))}"
-        ) from None
+# The pool logs raw connection errors, which name the database host and user.
+logging.getLogger("psycopg.pool").setLevel(logging.CRITICAL)
 
+_POOLS: dict[str, ConnectionPool] = {}
+_POOLS_LOCK = Lock()
+
+
+def _get_pool(safe_url: str) -> ConnectionPool:
+    with _POOLS_LOCK:
+        pool = _POOLS.get(safe_url)
+        if pool is None:
+            pool = ConnectionPool(
+                safe_url,
+                kwargs={"row_factory": dict_row, "connect_timeout": 10},
+                min_size=0,
+                max_size=5,
+                max_idle=300,
+                timeout=8,
+                # Give up quickly so the next request retries a recovered database.
+                reconnect_timeout=5,
+                check=ConnectionPool.check_connection,
+                open=True,
+            )
+            _POOLS[safe_url] = pool
+        return pool
+
+
+def close_pools() -> None:
+    with _POOLS_LOCK:
+        pools = list(_POOLS.values())
+        _POOLS.clear()
+    for pool in pools:
+        pool.close()
+
+
+@contextmanager
+def get_connection(raw_url: str) -> Iterator[psycopg.Connection]:
+    """Borrow a pooled connection. Commits on success and rolls back on any error."""
     try:
-        yield conn
-    finally:
-        conn.close()
+        with _get_pool(normalize_postgres_url(raw_url)).connection() as conn:
+            yield conn
+    except psycopg.Error:
+        # Provider messages may contain SQL, citizen data or connection details.
+        raise DatabaseConnectionError("Database operation unavailable.") from None
+    except InvalidDatabaseUrl:
+        raise DatabaseConnectionError("Database configuration is invalid.") from None
 
 
 def ping_database(raw_url: str) -> dict[str, object]:
@@ -97,6 +134,8 @@ def ping_database(raw_url: str) -> dict[str, object]:
                 "schema": str(row["schema"]) if row else None,
             }
 
+
+_SCHEMA_LOCK_ID = 7_382_001
 
 _SCHEMA_DDL = (
     # 1. Exact 7 approved citizen categories
@@ -123,7 +162,7 @@ _SCHEMA_DDL = (
         label JSONB NOT NULL
     )
     """,
-    # 4. 14 traceable government schemes sourced from myScheme & official portals
+    # 4. Traceable government schemes sourced from myScheme & official portals
     """
     CREATE TABLE IF NOT EXISTS public.schemes (
         id TEXT PRIMARY KEY,
@@ -151,6 +190,10 @@ _SCHEMA_DDL = (
         sort_order INT NOT NULL DEFAULT 0
     )
     """,
+    # Empty means the scheme applies across India.
+    "ALTER TABLE public.schemes ADD COLUMN IF NOT EXISTS states TEXT[] NOT NULL DEFAULT '{}'",
+    # Purpose and benefit topics; kept together so new descriptive fields need no migration.
+    "ALTER TABLE public.schemes ADD COLUMN IF NOT EXISTS details JSONB NOT NULL DEFAULT '{}'",
     # 5. Universal Citizen Profiles
     """
     CREATE TABLE IF NOT EXISTS public.citizen_profiles (
@@ -171,6 +214,10 @@ _SCHEMA_DDL = (
         readiness JSONB NOT NULL
     )
     """,
+    # Existing rows keep NULL here and are therefore not accessible to anyone.
+    "ALTER TABLE public.citizen_profiles ADD COLUMN IF NOT EXISTS owner_token_hash TEXT",
+    "ALTER TABLE public.citizen_profiles ADD COLUMN IF NOT EXISTS education JSONB",
+    "ALTER TABLE public.citizen_profiles ADD COLUMN IF NOT EXISTS details JSONB NOT NULL DEFAULT '{}'",
     # 6. Join table: profile <-> citizen categories
     """
     CREATE TABLE IF NOT EXISTS public.profile_categories (
@@ -197,7 +244,7 @@ _SCHEMA_DDL = (
         PRIMARY KEY (profile_id, document_id)
     )
     """,
-    # 9. Immutable Phase 2 eligibility evaluation audit records
+    # 9. Immutable eligibility evaluation audit records
     """
     CREATE TABLE IF NOT EXISTS public.eligibility_evaluations (
         evaluation_id TEXT PRIMARY KEY,
@@ -223,7 +270,7 @@ _SCHEMA_DDL = (
     "CREATE INDEX IF NOT EXISTS idx_eligibility_eval_profile ON public.eligibility_evaluations(profile_id)",
     "CREATE INDEX IF NOT EXISTS idx_eligibility_eval_scheme ON public.eligibility_evaluations(scheme_id)",
     "CREATE INDEX IF NOT EXISTS idx_eligibility_eval_created ON public.eligibility_evaluations(created_at DESC)",
-    # 10. Phase 4 CSC / Family Assisted Mode sessions (stores SHA-256 token hash only!)
+    # 10. CSC / Family Assisted Mode sessions (stores SHA-256 token hash only!)
     """
     CREATE TABLE IF NOT EXISTS public.assisted_sessions (
         session_id TEXT PRIMARY KEY,
@@ -242,15 +289,21 @@ _SCHEMA_DDL = (
 )
 
 
+SCHEME_DETAIL_FIELDS = ("objective", "benefit_types")
+
+
 def init_schema_and_seed(raw_url: str) -> dict[str, int]:
     """Idempotently create `public` schema tables and seed canonical reference/catalog data."""
     loader = SchemeCatalogLoader()
     meta = loader.get_catalog_meta()
-    catalog_version = str(meta.get("catalog_version", "1.0.0-phase2"))
+    catalog_version = str(meta.get("catalog_version", "1.0.0"))
     schemes = loader.list_schemes()
 
     with get_connection(raw_url) as conn:
-        with conn.cursor() as cur:
+        # Pipelined: about 60 statements would otherwise each wait on the network.
+        with conn.pipeline(), conn.cursor() as cur:
+            # Serialize startup when several workers boot together.
+            cur.execute("SELECT pg_advisory_xact_lock(%s)", (_SCHEMA_LOCK_ID,))
             for ddl in _SCHEMA_DDL:
                 cur.execute(ddl)
 
@@ -273,7 +326,7 @@ def init_schema_and_seed(raw_url: str) -> dict[str, int]:
                     ),
                 )
 
-            # Seed 16 occupations
+            # Seed occupations
             for occ in OCCUPATIONS:
                 cur.execute(
                     """
@@ -305,7 +358,7 @@ def init_schema_and_seed(raw_url: str) -> dict[str, int]:
                     ),
                 )
 
-            # Seed 14 traceable government schemes verbatim from schemes.json
+            # Seed traceable government schemes verbatim from schemes.json
             for idx, scheme in enumerate(schemes):
                 cur.execute(
                     """
@@ -314,14 +367,14 @@ def init_schema_and_seed(raw_url: str) -> dict[str, int]:
                         citizen_categories, target_occupations, benefits, required_documents,
                         document_notes, application_steps, official_application_url, source,
                         effective_date, effective_date_note, last_verified_date,
-                        verification_status, deadline_note, rules, catalog_version, sort_order
+                        verification_status, deadline_note, rules, catalog_version, sort_order, states, details
                     )
                     VALUES (
                         %s, %s, %s::jsonb, %s, %s, %s, %s,
                         %s, %s, %s::jsonb, %s,
                         %s, %s::jsonb, %s, %s::jsonb,
                         %s, %s, %s,
-                        %s, %s, %s::jsonb, %s, %s
+                        %s, %s, %s::jsonb, %s, %s, %s, %s::jsonb
                     )
                     ON CONFLICT (id) DO UPDATE SET
                         short_name = EXCLUDED.short_name,
@@ -345,7 +398,9 @@ def init_schema_and_seed(raw_url: str) -> dict[str, int]:
                         deadline_note = EXCLUDED.deadline_note,
                         rules = EXCLUDED.rules,
                         catalog_version = EXCLUDED.catalog_version,
-                        sort_order = EXCLUDED.sort_order
+                        sort_order = EXCLUDED.sort_order,
+                        states = EXCLUDED.states,
+                        details = EXCLUDED.details
                     """,
                     (
                         str(scheme["id"]),
@@ -371,6 +426,8 @@ def init_schema_and_seed(raw_url: str) -> dict[str, int]:
                         json.dumps(scheme.get("rules", []), ensure_ascii=False),
                         catalog_version,
                         idx,
+                        list(scheme.get("states") or []),
+                        json.dumps({k: scheme[k] for k in SCHEME_DETAIL_FIELDS if k in scheme}, ensure_ascii=False),
                     ),
                 )
 

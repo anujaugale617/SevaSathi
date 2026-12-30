@@ -310,7 +310,7 @@ class SevaSathiPhase3Tests(unittest.TestCase):
             },
         )
         self.assertEqual(res.status_code, 503)
-        self.assertEqual(res.json()["detail"]["status"], "blocked_no_api_key")
+        self.assertEqual(res.json()["error"]["code"], "blocked_no_api_key")
 
     def test_07_stark_generate_mocked_success_and_error_redaction(self) -> None:
         fake_key = "TEST_FAKE_SECRET_KEY_SHOULD_NEVER_LEAK"
@@ -353,9 +353,9 @@ class SevaSathiPhase3Tests(unittest.TestCase):
                     },
                 )
                 self.assertEqual(fail_res.status_code, 502)
-                self.assertEqual(fail_res.json()["detail"]["status"], "error_provider_unavailable")
+                self.assertEqual(fail_res.json()["error"]["code"], "error_provider_unavailable")
                 self.assertNotIn(fake_key, fail_res.text)
-                self.assertIn("[REDACTED]", fail_res.text)
+                self.assertEqual(fail_res.json()["error"]["message"], "The request could not be completed.")
 
     def test_08_security_xss_and_extra_fields_rejected(self) -> None:
         xss = self.client.post(

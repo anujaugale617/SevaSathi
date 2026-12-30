@@ -12,6 +12,8 @@ from fastapi.testclient import TestClient
 
 from app.core.constants import CITIZEN_CATEGORIES
 from app.main import create_app
+from app.modules.scheme_catalog.records import is_official_url
+from app.modules.scheme_catalog.loader import filter_schemes
 
 
 def _persona(**overrides) -> dict:
@@ -78,7 +80,7 @@ class SevaSathiPhase2Tests(unittest.TestCase):
         data = res.json()["data"]
         self.assertGreaterEqual(data["count"], 12)
         self.assertEqual(data["catalog"]["primary_reference"], "https://www.myscheme.gov.in/")
-        self.assertIn("NOT a live government API", data["catalog"]["verification_disclaimer"])
+        self.assertIn("not a live government check", data["catalog"]["verification_disclaimer"])
 
         # Every single one of the 7 citizen categories must have >= 1 scheme
         covered_categories = set()
@@ -89,9 +91,10 @@ class SevaSathiPhase2Tests(unittest.TestCase):
             self.assertTrue(scheme["department"])
             self.assertTrue(scheme["jurisdiction"])
             self.assertTrue(scheme["official_application_url"].startswith("https://"))
-            self.assertEqual(scheme["source"]["primary_reference"], "https://www.myscheme.gov.in/")
-            self.assertEqual(scheme["last_verified_date"], "2026-12-28")
-            self.assertEqual(scheme["verification_status"], "reference_verified")
+            self.assertTrue(is_official_url(scheme["source"]["primary_reference"]))
+            self.assertTrue(is_official_url(scheme["official_application_url"]))
+            self.assertEqual(scheme["last_verified_date"], "2026-12-29")
+            self.assertIn(scheme["verification_status"], {"reference_verified", "needs_confirmation"})
             self.assertIn("en", scheme["benefits"])
             self.assertIn("mr", scheme["benefits"])
             self.assertIn("hi", scheme["benefits"])
@@ -278,6 +281,7 @@ class SevaSathiPhase2Tests(unittest.TestCase):
         p_res = self.client.post("/api/v1/profiles", json=multi_persona)
         self.assertEqual(p_res.status_code, 201)
         pid = p_res.json()["data"]["profile_id"]
+        owner = {"X-Profile-Token": p_res.json()["data"]["owner_token"]}
 
         eval_res = self.client.post(
             "/api/v1/eligibility/evaluate",
@@ -285,7 +289,7 @@ class SevaSathiPhase2Tests(unittest.TestCase):
                 "profile_id": pid,
                 "include_non_matching_categories": False,
             },
-            headers={"Accept-Language": "mr"},
+            headers={"Accept-Language": "mr", **owner},
         )
         self.assertEqual(eval_res.status_code, 200)
         body = eval_res.json()["data"]
@@ -296,7 +300,7 @@ class SevaSathiPhase2Tests(unittest.TestCase):
         self.assertTrue(labels.issubset({"पात्र", "अपात्र", "अधिक माहिती आवश्यक"}))
 
         # Cleanup
-        self.client.delete(f"/api/v1/profiles/{pid}")
+        self.client.delete(f"/api/v1/profiles/{pid}", headers=owner)
 
     def test_07_invalid_inputs_rejected(self) -> None:
         # Missing both profile_id and profile
@@ -312,7 +316,7 @@ class SevaSathiPhase2Tests(unittest.TestCase):
         # Unknown profile_id
         self.assertEqual(
             self.client.post("/api/v1/eligibility/evaluate", json={"profile_id": "missing_id"}).status_code,
-            404,
+            401,
         )
         # Out-of-range supplemental numeric value
         self.assertEqual(
@@ -323,13 +327,53 @@ class SevaSathiPhase2Tests(unittest.TestCase):
             422,
         )
 
+    def _evaluate_one(self, scheme_id: str, answers: dict | None = None, **profile) -> dict:
+        res = self.client.post("/api/v1/eligibility/evaluate", json={
+            "profile": _persona(**profile), "scheme_ids": [scheme_id], "supplemental_answers": answers or {},
+        })
+        self.assertEqual(res.status_code, 200)
+        return res.json()["data"]["results"][0]
+
+    def test_09_pmmvy_income_is_one_of_several_ways_to_qualify(self) -> None:
+        high = {
+            "citizen_categories": ["women"],
+            "income": {"annual_household_income_inr": 900000, "income_bracket": "above_800k",
+                       "ration_card_type": "none", "has_bpl_status": False, "is_income_tax_payer": False},
+        }
+        base = {"is_pregnant_or_lactating": True, "receives_paid_maternity_benefit": False}
+        asked = self._evaluate_one("pmmvy", base, **high)
+        self.assertEqual(asked["outcome"], "more_info_required")
+        self.assertIn("meets_other_pmmvy_category", [q["answer_key"] for q in asked["follow_up_questions"]])
+        for answer, outcome in ((True, "eligible"), (False, "not_eligible")):
+            result = self._evaluate_one("pmmvy", {**base, "meets_other_pmmvy_category": answer}, **high)
+            self.assertEqual(result["outcome"], outcome)
+
+    def test_10_state_and_level_filters(self) -> None:
+        central = {"states": [], "level": "central", "id": "c"}
+        state = {"states": ["Maharashtra"], "level": "state", "id": "m"}
+        ids = lambda **f: [s["id"] for s in filter_schemes([central, state], **f)]
+        self.assertEqual(ids(state="Maharashtra"), ["c", "m"])
+        self.assertEqual(ids(state="Kerala"), ["c"])
+        self.assertEqual(ids(level="state"), ["m"])
+        listed = self.client.get("/api/v1/schemes?level=state").json()["data"]["schemes"]
+        self.assertEqual(len(listed), 10)
+        self.assertEqual({tuple(s["states"]) for s in listed}, {("Maharashtra",)})
+        kerala = self.client.get("/api/v1/schemes?state=Kerala").json()["data"]["schemes"]
+        self.assertEqual({s["level"] for s in kerala}, {"central"})
+        self.assertEqual(self.client.get("/api/v1/schemes?level=galaxy").status_code, 422)
+
+    def test_11_conditions_and_steps_are_translated(self) -> None:
+        for scheme in self.client.get("/api/v1/schemes").json()["data"]["schemes"]:
+            for text in scheme["conditions"] + scheme["application_steps"]:
+                self.assertTrue(text["en"] and text["hi"] and text["mr"], scheme["id"])
+
     def test_08_modules_status_updated_and_db_still_unconfigured(self) -> None:
         res = self.client.get("/api/v1/modules/status")
         self.assertEqual(res.status_code, 200)
         statuses = {m["id"]: m["status"] for m in res.json()["data"]}
         self.assertEqual(statuses["scheme_catalog"], "active")
         self.assertEqual(statuses["eligibility_engine"], "active")
-        self.assertEqual(statuses["database"], "awaiting_approval")
+        self.assertEqual(statuses["database"], "not_configured")
 
 
 if __name__ == "__main__":

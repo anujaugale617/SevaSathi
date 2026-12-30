@@ -1,3 +1,4 @@
+import type { CitizenFacts } from "./interview";
 import type { LocaleCode, UniversalCitizenProfileInput } from "./profile";
 import type { DocumentEvidenceEntry, DocumentIntelligenceReport } from "./phase3";
 import type { SchemeEvaluationResponse } from "./scheme";
@@ -51,6 +52,14 @@ export interface DeadlineItem {
   verification_status: string;
 }
 
+export interface ScoreComponent {
+  code: "profile" | "eligibility" | "documents" | "prerequisites";
+  points: number;
+  max_points: number;
+  done: number;
+  total: number;
+}
+
 export interface ApplicationReadinessReport {
   generated_at: string;
   language: LocaleCode;
@@ -58,6 +67,7 @@ export interface ApplicationReadinessReport {
   readiness_stage: ReadinessStage;
   readiness_stage_label: string;
   readiness_score: number;
+  score_components: ScoreComponent[];
   can_proceed_to_apply: boolean;
   eligibility_authority: string;
   ai_override_allowed: boolean;
@@ -74,6 +84,7 @@ export interface ApplicationReadinessReport {
 export interface ReadinessRequest {
   profile_id?: string | null;
   profile?: UniversalCitizenProfileInput | null;
+  facts?: CitizenFacts;
   scheme_id: string;
   supplemental_answers?: Record<string, boolean | number | string | null>;
   document_evidence?: DocumentEvidenceEntry[];

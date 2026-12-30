@@ -56,6 +56,7 @@ def _make_persona(name: str, age: int, categories: list[str], occupations: list[
             {"document_id": "bank_passbook", "status": "available"},
         ],
         "consent_acknowledged": True,
+        "details": {"stark_consent": True},
     }
     base.update(overrides)
     return base
@@ -100,6 +101,7 @@ class SevaSathiPhase5E2ETests(unittest.TestCase):
         )
         self.assertEqual(p_res.status_code, 201)
         pid = p_res.json()["data"]["profile_id"]
+        owner = {"X-Profile-Token": p_res.json()["data"]["owner_token"]}
 
         # 2. Scheme Discovery
         sc = self.client.get("/api/v1/schemes?category=farmers_agricultural_workers")
@@ -111,6 +113,7 @@ class SevaSathiPhase5E2ETests(unittest.TestCase):
         # 3. Eligibility Verification (follow-up resolved -> eligible)
         ev = self.client.post(
             "/api/v1/eligibility/evaluate",
+            headers=owner,
             json={
                 "profile_id": pid,
                 "scheme_ids": ["pm-kisan"],
@@ -127,6 +130,7 @@ class SevaSathiPhase5E2ETests(unittest.TestCase):
         # 4 & 5. Dynamic Document Checklist + Dependency Map
         doc_res = self.client.post(
             "/api/v1/documents/analyze",
+            headers=owner,
             json={"profile_id": pid, "scheme_id": "pm-kisan"},
         )
         self.assertEqual(doc_res.status_code, 200)
@@ -138,6 +142,7 @@ class SevaSathiPhase5E2ETests(unittest.TestCase):
         # 6. STARK AI Blueprint (all 5 capabilities present)
         bp_res = self.client.post(
             "/api/v1/stark/blueprint",
+            headers={"Accept-Language": "mr", **owner},
             json={
                 "profile_id": pid,
                 "scheme_id": "pm-kisan",
@@ -148,7 +153,6 @@ class SevaSathiPhase5E2ETests(unittest.TestCase):
                 },
                 "preferred_language": "mr",
             },
-            headers={"Accept-Language": "mr"},
         )
         self.assertEqual(bp_res.status_code, 200)
         bp = bp_res.json()["data"]
@@ -161,6 +165,7 @@ class SevaSathiPhase5E2ETests(unittest.TestCase):
         past = (date.today() - timedelta(days=5)).isoformat()
         con = self.client.post(
             "/api/v1/documents/analyze",
+            headers=owner,
             json={
                 "profile_id": pid,
                 "scheme_id": "pm-kisan",
@@ -182,6 +187,7 @@ class SevaSathiPhase5E2ETests(unittest.TestCase):
         # 8. Application Readiness
         rr = self.client.post(
             "/api/v1/readiness/report",
+            headers=owner,
             json={
                 "profile_id": pid,
                 "scheme_id": "pm-kisan",
@@ -199,10 +205,12 @@ class SevaSathiPhase5E2ETests(unittest.TestCase):
         # 9. Downloadable Report (.md & .json)
         md = self.client.post(
             "/api/v1/readiness/export?format=markdown",
+            headers=owner,
             json={"profile_id": pid, "scheme_id": "pm-kisan"},
         )
         js = self.client.post(
             "/api/v1/readiness/export?format=json",
+            headers=owner,
             json={"profile_id": pid, "scheme_id": "pm-kisan"},
         )
         self.assertEqual(md.status_code, 200)
@@ -210,7 +218,7 @@ class SevaSathiPhase5E2ETests(unittest.TestCase):
         self.assertIn("https://pmkisan.gov.in/", md.text)
 
         # Cleanup
-        self.assertEqual(self.client.delete(f"/api/v1/profiles/{pid}").status_code, 200)
+        self.assertEqual(self.client.delete(f"/api/v1/profiles/{pid}", headers=owner).status_code, 200)
 
     def test_02_all_seven_categories_and_multiple_occupations(self) -> None:
         self.assertEqual(len(CITIZEN_CATEGORIES), 7)

@@ -66,6 +66,9 @@ def _synthetic_profile(**overrides) -> dict:
     return base
 
 
+@unittest.skipUnless(
+    os.environ.get("RUN_DB_TESTS") == "1", "Set RUN_DB_TESTS=1 to write test rows to DATABASE_URL"
+)
 class PostgresIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -110,17 +113,17 @@ class PostgresIntegrationTests(unittest.TestCase):
         second = init_schema_and_seed(self.db_url)
         self.assertEqual(first, second)
         self.assertEqual(first["citizen_categories"], 7)
-        self.assertEqual(first["occupations"], 16)
+        self.assertEqual(first["occupations"], 21)
         self.assertEqual(first["document_types"], 12)
-        self.assertEqual(first["schemes"], 14)
+        self.assertEqual(first["schemes"], 24)
 
         with get_connection(self.db_url) as conn:
             with conn.cursor() as cur:
                 for table_name, expected in [
                     ("citizen_categories", 7),
-                    ("occupations", 16),
+                    ("occupations", 21),
                     ("document_types", 12),
-                    ("schemes", 14),
+                    ("schemes", 24),
                 ]:
                     cur.execute(f"SELECT COUNT(*) AS cnt FROM public.{table_name}")
                     row = cur.fetchone()
@@ -141,7 +144,7 @@ class PostgresIntegrationTests(unittest.TestCase):
         self.assertEqual(mods.status_code, 200)
         by_id = {m["id"]: m for m in mods.json()["data"]}
         self.assertEqual(by_id["database"]["status"], "active")
-        self.assertEqual(by_id["scheme_catalog"]["metadata"]["schemes_loaded"], 14)
+        self.assertEqual(by_id["scheme_catalog"]["metadata"]["schemes_loaded"], 24)
         self.assertNotIn("postgresql://", mods.text)
 
     def test_04_schemes_served_from_postgresql(self) -> None:
@@ -149,7 +152,7 @@ class PostgresIntegrationTests(unittest.TestCase):
         res = client.get("/api/v1/schemes")
         self.assertEqual(res.status_code, 200)
         payload = res.json()["data"]
-        self.assertEqual(payload["count"], 14)
+        self.assertEqual(payload["count"], 24)
         self.assertEqual(payload["catalog"]["storage_mode"], "postgresql")
 
         filtered = client.get("/api/v1/schemes?category=farmers_agricultural_workers")
@@ -164,12 +167,19 @@ class PostgresIntegrationTests(unittest.TestCase):
         self.assertEqual(create_res.status_code, 201)
         created = create_res.json()["data"]
         pid = created["profile_id"]
+        owner = {"X-Profile-Token": created["owner_token"]}
         self.created_profile_ids.append(pid)
         self.assertEqual(created["storage_mode"], "postgresql")
 
+        with get_connection(self.db_url) as conn, conn.cursor() as cur:
+            cur.execute("SELECT owner_token_hash FROM public.citizen_profiles WHERE profile_id = %s", (pid,))
+            stored = cur.fetchone()["owner_token_hash"]
+        self.assertEqual(len(stored), 64)
+        self.assertNotIn(created["owner_token"], stored)
+
         # Simulate a fresh FastAPI process/instance reading strictly from PostgreSQL
         client2 = TestClient(create_app())
-        get_res = client2.get(f"/api/v1/profiles/{pid}")
+        get_res = client2.get(f"/api/v1/profiles/{pid}", headers=owner)
         self.assertEqual(get_res.status_code, 200)
         fetched = get_res.json()["data"]
         self.assertEqual(fetched["storage_mode"], "postgresql")
@@ -187,7 +197,7 @@ class PostgresIntegrationTests(unittest.TestCase):
             occupations=["student", "homemaker"],
             documents=[{"document_id": "identity_proof", "status": "available"}],
         )
-        upd_res = client2.put(f"/api/v1/profiles/{pid}", json=upd_payload)
+        upd_res = client2.put(f"/api/v1/profiles/{pid}", json=upd_payload, headers=owner)
         self.assertEqual(upd_res.status_code, 200)
         self.assertEqual(upd_res.json()["data"]["profile"]["display_name"], "PG Synthetic Updated")
         self.assertEqual(len(upd_res.json()["data"]["profile"]["documents"]), 1)
@@ -195,6 +205,7 @@ class PostgresIntegrationTests(unittest.TestCase):
         # Eligibility evaluation persists audit record linked to profile_id
         eval_res = client2.post(
             "/api/v1/eligibility/evaluate",
+            headers=owner,
             json={
                 "profile_id": pid,
                 "scheme_ids": ["pm-kisan", "pmmvy"],
@@ -214,10 +225,12 @@ class PostgresIntegrationTests(unittest.TestCase):
         self.assertTrue(all(r["ai_override_allowed"] is False for r in audit_rows))
 
         # Delete via API and confirm gone
-        del_res = client2.delete(f"/api/v1/profiles/{pid}")
+        del_res = client2.delete(f"/api/v1/profiles/{pid}", headers=owner)
         self.assertEqual(del_res.status_code, 200)
         self.created_profile_ids.remove(pid)
-        self.assertEqual(client2.get(f"/api/v1/profiles/{pid}").status_code, 404)
+        # Deleting a profile also removes the citizen's recorded answers.
+        self.assertEqual(PostgresEligibilityAuditRepository(self.db_url).list_for_profile(pid), [])
+        self.assertEqual(client2.get(f"/api/v1/profiles/{pid}", headers=owner).status_code, 403)
 
 
 if __name__ == "__main__":

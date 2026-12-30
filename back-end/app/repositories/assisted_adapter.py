@@ -39,7 +39,7 @@ def _verify_hash(provided_token: str, stored_hash: str) -> bool:
 
 
 class InMemoryAssistedSessionRepository:
-    storage_mode: str = "in_memory_phase1"
+    storage_mode: str = "in_memory"
 
     def __init__(self) -> None:
         self._store: dict[str, dict[str, Any]] = {}

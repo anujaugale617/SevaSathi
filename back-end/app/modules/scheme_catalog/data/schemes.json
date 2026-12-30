@@ -1,8 +1,8 @@
 {
-  "catalog_version": "1.0.0-phase2",
-  "generated_on": "2026-12-28",
+  "catalog_version": "1.3.0",
+  "generated_on": "2026-12-29",
   "primary_reference": "https://www.myscheme.gov.in/",
-  "verification_disclaimer": "Rules summarized from public web pages of myScheme and official Indian government portals on 2026-12-28. This is NOT a live government API verification. Always confirm final deadlines, state top-ups, and notifications on the official portal before applying.",
+  "verification_disclaimer": "Scheme details are summarised from public government web pages, last reviewed on 2026-12-29. This is not a live government check. Always confirm on the official portal before applying.",
   "schemes": [
     {
       "id": "pm-kisan",
@@ -16,38 +16,65 @@
       "department": "Department of Agriculture and Farmers Welfare",
       "jurisdiction": "Central (All India)",
       "level": "central",
-      "citizen_categories": ["farmers_agricultural_workers"],
-      "target_occupations": ["farmer"],
+      "citizen_categories": [
+        "farmers_agricultural_workers"
+      ],
+      "target_occupations": [
+        "farmer"
+      ],
       "benefits": {
         "en": "Rs. 6,000 per year paid in three equal installments of Rs. 2,000 every four months directly to Aadhaar-seeded bank accounts (DBT).",
         "mr": "दर चार महिन्यांनी Rs. 2,000 प्रमाणे वर्षाला Rs. 6,000 थेट आधार-लिंक बँक खात्यात (DBT).",
         "hi": "हर चार महीने में Rs. 2,000 की तीन समान किस्तों में प्रति वर्ष Rs. 6,000 सीधे आधार-लिंक बैंक खाते में (DBT)।"
       },
-      "required_documents": ["identity_proof", "land_record", "bank_passbook"],
+      "required_documents": [
+        "identity_proof",
+        "land_record",
+        "bank_passbook"
+      ],
       "document_notes": "Aadhaar-linked mobile number is required for e-KYC.",
       "application_steps": [
-        "Confirm cultivable land ownership records match Aadhaar details.",
-        "Complete registration and e-KYC on the official PM-KISAN portal or at a CSC.",
-        "Verify DBT bank account seeding status."
+        {
+          "en": "Confirm cultivable land ownership records match Aadhaar details.",
+          "hi": "जाँचें कि ज़मीन के रिकॉर्ड और आधार का विवरण मेल खाता है।",
+          "mr": "जमिनीच्या नोंदी आणि आधारचा तपशील जुळतो का ते तपासा."
+        },
+        {
+          "en": "Complete registration and e-KYC on the official PM-KISAN portal or at a CSC.",
+          "hi": "PM-KISAN पोर्टल या CSC पर पंजीकरण और e-KYC पूरा करें।",
+          "mr": "PM-KISAN पोर्टल किंवा CSC वर नोंदणी आणि e-KYC पूर्ण करा."
+        },
+        {
+          "en": "Verify DBT bank account seeding status.",
+          "hi": "जाँचें कि बैंक खाता DBT के लिए आधार से जुड़ा है।",
+          "mr": "बँक खाते DBT साठी आधारशी जोडले आहे का ते तपासा."
+        }
       ],
       "official_application_url": "https://pmkisan.gov.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://pmkisan.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "helpline": "155261"
       },
       "effective_date": null,
       "effective_date_note": "Verify current guideline revision date on pmkisan.gov.in (not stated in retrieved summary).",
-      "last_verified_date": "2026-12-28",
+      "last_verified_date": "2026-12-29",
       "verification_status": "reference_verified",
       "deadline_note": "Rolling registration; verify e-KYC/installment cutoffs on pmkisan.gov.in.",
       "rules": [
         {
           "id": "pmk_cat",
           "type": "category_any",
-          "values": ["farmers_agricultural_workers"],
+          "values": [
+            "farmers_agricultural_workers"
+          ],
           "mandatory": true,
-          "label": "Farmer household category"
+          "label": {
+            "en": "Farmer household category",
+            "hi": "किसान परिवार",
+            "mr": "शेतकरी कुटुंब"
+          }
         },
         {
           "id": "pmk_land",
@@ -55,7 +82,11 @@
           "key": "owns_cultivable_land",
           "expected": true,
           "mandatory": true,
-          "label": "Cultivable land in family name",
+          "label": {
+            "en": "Cultivable land in family name",
+            "hi": "परिवार के नाम पर खेती योग्य ज़मीन",
+            "mr": "कुटुंबाच्या नावावर शेतीयोग्य जमीन"
+          },
           "question": {
             "en": "Does your farmer family (husband, wife, or minor children) own cultivable land in their name?",
             "mr": "तुमच्या कुटुंबाच्या (पती, पत्नी किंवा अल्पवयीन मुले) नावावर शेतीयोग्य जमीन आहे का?",
@@ -67,7 +98,11 @@
           "type": "income_tax_payer",
           "expected": false,
           "mandatory": true,
-          "label": "Not an income tax payer"
+          "label": {
+            "en": "Not an income tax payer",
+            "hi": "आयकर दाता नहीं",
+            "mr": "आयकर भरत नाही"
+          }
         },
         {
           "id": "pmk_govt_excl",
@@ -75,7 +110,11 @@
           "key": "has_govt_employee_or_constitutional_post",
           "expected": false,
           "mandatory": true,
-          "label": "Not excluded by government employee or constitutional-post status",
+          "label": {
+            "en": "Not excluded by government employee or constitutional-post status",
+            "hi": "सरकारी कर्मचारी या संवैधानिक पद पर नहीं",
+            "mr": "सरकारी कर्मचारी किंवा घटनात्मक पदावर नाही"
+          },
           "question": {
             "en": "Is any member of your family a current/former MP, MLA, Minister, regular government officer/employee (excluding Group D/MTS), or pensioner drawing Rs. 10,000+/month?",
             "mr": "कुटुंबातील कोणी सदस्य आजी/माजी खासदार, आमदार, मंत्री, सरकारी अधिकारी/कर्मचारी (गट ड/MTS वगळून) किंवा Rs. 10,000+ मासिक पेन्शनधारक आहे का?",
@@ -88,14 +127,27 @@
           "key": "is_practicing_registered_professional",
           "expected": false,
           "mandatory": true,
-          "label": "Not a practicing doctor/engineer/lawyer/CA/architect",
+          "label": {
+            "en": "Not a practicing doctor/engineer/lawyer/CA/architect",
+            "hi": "डॉक्टर, इंजीनियर, वकील, CA या आर्किटेक्ट के रूप में कार्यरत नहीं",
+            "mr": "डॉक्टर, अभियंता, वकील, CA किंवा वास्तुविशारद म्हणून कार्यरत नाही"
+          },
           "question": {
             "en": "Is any family member a practicing Doctor, Engineer, Lawyer, Chartered Accountant, or Architect registered with a professional body?",
             "mr": "कुटुंबातील कोणी सदस्य नोंदणीकृत डॉक्टर, इंजिनिअर, वकील, CA किंवा आर्किटेक्ट म्हणून कार्यरत आहे का?",
             "hi": "क्या परिवार का कोई सदस्य पंजीकृत डॉक्टर, इंजीनियर, वकील, CA या आर्किटेक्ट के रूप में प्रैक्टिस कर रहा है?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "farming"
+      ],
+      "objective": {
+        "en": "Give land-holding farmer families a steady yearly income support.",
+        "mr": "जमीनधारक शेतकरी कुटुंबांना दरवर्षी उत्पन्न आधार देणे.",
+        "hi": "ज़मीन वाले किसान परिवारों को हर साल आय सहायता देना।"
+      }
     },
     {
       "id": "pmfby",
@@ -109,38 +161,67 @@
       "department": "Department of Agriculture and Farmers Welfare",
       "jurisdiction": "Central (All India — notified crops & areas)",
       "level": "central",
-      "citizen_categories": ["farmers_agricultural_workers"],
-      "target_occupations": ["farmer", "agricultural_worker"],
+      "citizen_categories": [
+        "farmers_agricultural_workers"
+      ],
+      "target_occupations": [
+        "farmer",
+        "agricultural_worker"
+      ],
       "benefits": {
         "en": "Crop insurance cover for notified crops against eligible crop loss, supporting both landowning farmers and valid tenant farmers/sharecroppers.",
         "mr": "अधिसूचित पिकांसाठी पीक नुकसानीविरुद्ध विमा संरक्षण (जमीनधारक व वैध भाडेपट्टीदार/शेतकरी दोघांसाठी).",
         "hi": "अधिसूचित फसलों के नुकसान पर फसल बीमा सुरक्षा (भूमिधारक तथा वैध बटाईदार/काश्तकार किसानों के लिए)।"
       },
-      "required_documents": ["identity_proof", "address_proof", "bank_passbook", "land_record"],
+      "required_documents": [
+        "identity_proof",
+        "address_proof",
+        "bank_passbook",
+        "land_record"
+      ],
       "document_notes": "Valid lease/tenure agreement accepted for sharecroppers/tenant farmers where notified by the state, plus sowing declaration.",
       "application_steps": [
-        "Confirm your crop and area are notified for the current season on pmfby.gov.in.",
-        "Gather land record/lease proof, sowing declaration, and bank details.",
-        "Apply via pmfby.gov.in, bank branch, or CSC within the season cutoff."
+        {
+          "en": "Confirm your crop and area are notified for the current season on pmfby.gov.in.",
+          "hi": "pmfby.gov.in पर देखें कि इस मौसम में आपकी फसल और क्षेत्र अधिसूचित हैं।",
+          "mr": "या हंगामात तुमचे पीक आणि क्षेत्र अधिसूचित आहे का ते pmfby.gov.in वर पाहा."
+        },
+        {
+          "en": "Gather land record/lease proof, sowing declaration, and bank details.",
+          "hi": "ज़मीन का रिकॉर्ड या पट्टा, बुवाई घोषणा और बैंक विवरण तैयार रखें।",
+          "mr": "जमिनीची नोंद किंवा भाडेकरार, पेरणी घोषणा आणि बँक तपशील तयार ठेवा."
+        },
+        {
+          "en": "Apply via pmfby.gov.in, bank branch, or CSC within the season cutoff.",
+          "hi": "मौसम की अंतिम तिथि से पहले pmfby.gov.in, बैंक या CSC से आवेदन करें।",
+          "mr": "हंगामाच्या अंतिम तारखेपूर्वी pmfby.gov.in, बँक किंवा CSC मधून अर्ज करा."
+        }
       ],
       "official_application_url": "https://pmfby.gov.in/",
       "source": {
-        "primary_reference": "https://www.myscheme.gov.in/",
+        "primary_reference": "https://myscheme.gov.in/schemes/pmfby",
         "official_portal": "https://pmfby.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "helpline": "14447"
       },
       "effective_date": null,
       "effective_date_note": "Verify seasonal Kharif/Rabi notification dates on pmfby.gov.in.",
-      "last_verified_date": "2026-12-28",
+      "last_verified_date": "2026-12-29",
       "verification_status": "reference_verified",
       "deadline_note": "Seasonal cutoff dates apply per state; check pmfby.gov.in.",
       "rules": [
         {
           "id": "pmfby_cat",
           "type": "category_any",
-          "values": ["farmers_agricultural_workers"],
+          "values": [
+            "farmers_agricultural_workers"
+          ],
           "mandatory": true,
-          "label": "Farmer or cultivator category"
+          "label": {
+            "en": "Farmer or cultivator category",
+            "hi": "किसान या खेती करने वाला",
+            "mr": "शेतकरी किंवा शेती करणारा"
+          }
         },
         {
           "id": "pmfby_notified",
@@ -148,7 +229,11 @@
           "key": "grows_notified_crop",
           "expected": true,
           "mandatory": true,
-          "label": "Grows notified crop in a notified area",
+          "label": {
+            "en": "Grows notified crop in a notified area",
+            "hi": "अधिसूचित क्षेत्र में अधिसूचित फसल",
+            "mr": "अधिसूचित क्षेत्रात अधिसूचित पीक"
+          },
           "question": {
             "en": "Are you cultivating a notified crop in a state-notified area this season?",
             "mr": "तुम्ही या हंगामात अधिसूचित क्षेत्रात अधिसूचित पीक घेत आहात का?",
@@ -161,14 +246,28 @@
           "key": "has_land_record_or_lease",
           "expected": true,
           "mandatory": true,
-          "label": "Valid land ownership certificate or lease/tenure agreement",
+          "label": {
+            "en": "Valid land ownership certificate or lease/tenure agreement",
+            "hi": "ज़मीन का रिकॉर्ड या पट्टा/बटाई का वैध समझौता",
+            "mr": "जमिनीची नोंद किंवा वैध भाडेकरार"
+          },
           "question": {
             "en": "Do you hold authenticated land ownership records (RoR/7-12/LPC) or a valid tenant/sharecropper lease agreement?",
             "mr": "तुमच्याकडे वैध जमीन नोंद (७/१२/RoR/LPC) किंवा भाडेपट्टीचा करार आहे का?",
             "hi": "क्या आपके पास वैध भूमि स्वामित्व रिकॉर्ड (RoR/खतौनी/LPC) या बटाईदार पट्टा अनुबंध है?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "farming",
+        "insurance"
+      ],
+      "objective": {
+        "en": "Protect farmers from losses when crops fail.",
+        "mr": "पीक नुकसानीपासून शेतकऱ्यांचे संरक्षण करणे.",
+        "hi": "फसल खराब होने पर किसानों को नुकसान से बचाना।"
+      }
     },
     {
       "id": "pmmvy",
@@ -182,52 +281,93 @@
       "department": "Women and Child Development",
       "jurisdiction": "Central (All India)",
       "level": "central",
-      "citizen_categories": ["women"],
+      "citizen_categories": [
+        "women"
+      ],
       "target_occupations": [],
       "benefits": {
         "en": "Cash incentive of Rs. 5,000 (two installments) for the first child, and Rs. 6,000 for the second child if the second child is a girl (DBT).",
         "mr": "पहिल्या अपत्यासाठी Rs. 5,000 (दोन हप्त्यांत) आणि दुसरे अपत्य मुलगी असल्यास Rs. 6,000 थेट बँक खात्यात.",
         "hi": "पहले बच्चे के लिए Rs. 5,000 (दो किस्तों में) और दूसरा बच्चा बालिका होने पर Rs. 6,000 DBT द्वारा।"
       },
-      "required_documents": ["identity_proof", "bank_passbook", "income_certificate", "age_or_birth_certificate"],
+      "required_documents": [
+        "identity_proof",
+        "bank_passbook",
+        "income_certificate",
+        "age_or_birth_certificate"
+      ],
       "document_notes": "MCP (Mother and Child Protection) card and eligibility proof (e.g., BPL/NFSA/e-Shram/PM-KISAN/SC-ST/40%+ disability/income < Rs. 8L) are required.",
       "application_steps": [
-        "Register pregnancy at the nearest Anganwadi Centre or official PMMVY portal.",
-        "Keep MCP card, Aadhaar, and DBT bank passbook ready.",
-        "Submit eligibility proof matching your household category."
+        {
+          "en": "Register pregnancy at the nearest Anganwadi Centre or official PMMVY portal.",
+          "hi": "नज़दीकी आंगनवाड़ी केंद्र या PMMVY पोर्टल पर गर्भावस्था दर्ज कराएँ।",
+          "mr": "जवळच्या अंगणवाडी केंद्रात किंवा PMMVY पोर्टलवर गर्भधारणेची नोंद करा."
+        },
+        {
+          "en": "Keep MCP card, Aadhaar, and DBT bank passbook ready.",
+          "hi": "MCP कार्ड, आधार और DBT बैंक पासबुक तैयार रखें।",
+          "mr": "MCP कार्ड, आधार आणि DBT बँक पासबुक तयार ठेवा."
+        },
+        {
+          "en": "Submit eligibility proof matching your household category.",
+          "hi": "अपनी श्रेणी के अनुसार पात्रता का प्रमाण जमा करें।",
+          "mr": "तुमच्या गटानुसार पात्रतेचा पुरावा सादर करा."
+        }
       ],
-      "official_application_url": "https://wcd.gov.in/",
+      "official_application_url": "https://pmmvy.wcd.gov.in/",
       "source": {
-        "primary_reference": "https://www.myscheme.gov.in/",
+        "primary_reference": "https://myscheme.gov.in/schemes/pmmvy",
         "official_portal": "https://wcd.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "The minimum age of 19 was not stated on the pages reviewed. Confirm at the Anganwadi Centre.",
+        "helpline": "1515"
       },
       "effective_date": null,
       "effective_date_note": "Verify PMMVY 2.0 effective date on wcd.gov.in / myScheme.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
       "deadline_note": "Verify installment registration window with your Anganwadi Centre.",
       "rules": [
         {
           "id": "pmmvy_cat",
           "type": "category_any",
-          "values": ["women"],
+          "values": [
+            "women"
+          ],
           "mandatory": true,
-          "label": "Women citizen category"
+          "label": {
+            "en": "Women citizen category",
+            "hi": "महिला",
+            "mr": "महिला"
+          }
         },
         {
           "id": "pmmvy_age",
           "type": "age_min",
           "value": 19,
           "mandatory": true,
-          "label": "Minimum age 19 years"
+          "label": {
+            "en": "Minimum age 19 years",
+            "hi": "कम से कम 19 वर्ष की आयु",
+            "mr": "किमान 19 वर्षे वय"
+          }
         },
         {
           "id": "pmmvy_income",
           "type": "income_max",
           "value": 800000,
           "mandatory": true,
-          "label": "Annual family income below Rs. 8,00,000"
+          "label": {
+            "en": "Family income below Rs. 8,00,000 a year, or another listed eligible group",
+            "hi": "परिवार की सालाना आय 8,00,000 रुपये से कम, या सूची का कोई अन्य पात्र समूह",
+            "mr": "कुटुंबाचे वार्षिक उत्पन्न 8,00,000 रुपयांपेक्षा कमी, किंवा यादीतील अन्य पात्र गट"
+          },
+          "alternative_key": "meets_other_pmmvy_category",
+          "question": {
+            "en": "Does the mother belong to any of these groups: SC/ST, 40% or more disability, BPL ration card, PM-JAY, e-Shram card, PM-KISAN, MGNREGA job card, or Anganwadi/ASHA worker?",
+            "hi": "क्या माँ इनमें से किसी समूह में है: SC/ST, 40% या अधिक दिव्यांगता, BPL राशन कार्ड, PM-JAY, ई-श्रम कार्ड, PM-KISAN, मनरेगा जॉब कार्ड, या आंगनवाड़ी/आशा कार्यकर्ता?",
+            "mr": "आई यापैकी कोणत्या गटात आहे का: SC/ST, 40% किंवा अधिक दिव्यांगत्व, BPL रेशन कार्ड, PM-JAY, ई-श्रम कार्ड, PM-KISAN, मनरेगा जॉब कार्ड, किंवा अंगणवाडी/आशा कार्यकर्ती?"
+          }
         },
         {
           "id": "pmmvy_preg",
@@ -235,7 +375,11 @@
           "key": "is_pregnant_or_lactating",
           "expected": true,
           "mandatory": true,
-          "label": "Pregnant woman or lactating mother (1st child or 2nd girl child)",
+          "label": {
+            "en": "Pregnant woman or lactating mother (1st child or 2nd girl child)",
+            "hi": "गर्भवती या स्तनपान कराने वाली माँ (पहला बच्चा या दूसरी संतान बेटी)",
+            "mr": "गर्भवती किंवा स्तनदा माता (पहिले अपत्य किंवा दुसरे अपत्य मुलगी)"
+          },
           "question": {
             "en": "Are you currently pregnant or a lactating mother claiming for a first child or a second child who is a girl?",
             "mr": "तुम्ही सध्या गर्भवती किंवा स्तनदा माता असून पहिल्या अपत्यासाठी किंवा दुसऱ्या मुलीसाठी अर्ज करत आहात का?",
@@ -248,14 +392,27 @@
           "key": "receives_paid_maternity_benefit",
           "expected": false,
           "mandatory": true,
-          "label": "Not receiving equivalent paid maternity leave as regular Govt/PSU employee",
+          "label": {
+            "en": "Not receiving equivalent paid maternity leave as regular Govt/PSU employee",
+            "hi": "सरकारी/PSU नियमित कर्मचारी के रूप में सवेतन मातृत्व लाभ नहीं मिल रहा",
+            "mr": "सरकारी/PSU नियमित कर्मचारी म्हणून पगारी मातृत्व लाभ मिळत नाही"
+          },
           "question": {
             "en": "Are you a regular Central/State Government or PSU employee receiving equivalent paid maternity benefits?",
             "mr": "तुम्ही केंद्र/राज्य शासन किंवा PSU च्या नियमित कर्मचारी असून पगारी प्रसूती लाभ घेत आहात का?",
             "hi": "क्या आप केंद्र/राज्य सरकार या PSU की नियमित कर्मचारी हैं और सवैतनिक मातृत्व लाभ पा रही हैं?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "women_family"
+      ],
+      "objective": {
+        "en": "Support pregnant women and new mothers with money for rest and nutrition.",
+        "mr": "गर्भवती महिला आणि नवमातांना विश्रांती व पोषणासाठी आर्थिक मदत देणे.",
+        "hi": "गर्भवती महिलाओं और नई माताओं को आराम और पोषण के लिए आर्थिक मदद देना।"
+      }
     },
     {
       "id": "pmuy-2",
@@ -269,45 +426,76 @@
       "department": "Petroleum and Natural Gas",
       "jurisdiction": "Central (All India)",
       "level": "central",
-      "citizen_categories": ["women"],
+      "citizen_categories": [
+        "women"
+      ],
       "target_occupations": [],
       "benefits": {
         "en": "Deposit-free LPG connection with financial support covering cylinder security deposit, regulator, consumer card, and installation; eligible refill subsidy per government notifications.",
         "mr": "ठेव-मुक्त (deposit-free) LPG गॅस जोडणी आणि शासन अधिसूचनेनुसार रिफिल अनुदान.",
         "hi": "बिना सुरक्षा जमा के मुफ्त LPG कनेक्शन तथा सरकारी अधिसूचना के अनुसार रिफिल सब्सिडी।"
       },
-      "required_documents": ["identity_proof", "address_proof", "ration_card", "bank_passbook"],
+      "required_documents": [
+        "identity_proof",
+        "address_proof",
+        "ration_card",
+        "bank_passbook"
+      ],
       "document_notes": "Migrant families without local ration card/address proof may submit a self-declaration (Annexure-I).",
       "application_steps": [
-        "Confirm no existing LPG connection exists in the same household.",
-        "Apply online via pmuy.gov.in or at your nearest LPG distributor.",
-        "Submit KYC form, Aadhaar, bank details, and family composition document or migrant self-declaration."
+        {
+          "en": "Confirm no existing LPG connection exists in the same household.",
+          "hi": "सुनिश्चित करें कि घर में पहले से LPG कनेक्शन नहीं है।",
+          "mr": "घरात आधीपासून LPG जोडणी नाही याची खात्री करा."
+        },
+        {
+          "en": "Apply online via pmuy.gov.in or at your nearest LPG distributor.",
+          "hi": "pmuy.gov.in पर या नज़दीकी LPG वितरक के पास आवेदन करें।",
+          "mr": "pmuy.gov.in वर किंवा जवळच्या LPG वितरकाकडे अर्ज करा."
+        },
+        {
+          "en": "Submit KYC form, Aadhaar, bank details, and family composition document or migrant self-declaration.",
+          "hi": "KYC फ़ॉर्म, आधार, बैंक विवरण और परिवार का दस्तावेज़ या प्रवासी स्व-घोषणा जमा करें।",
+          "mr": "KYC फॉर्म, आधार, बँक तपशील आणि कुटुंबाचा दस्तऐवज किंवा स्थलांतरित स्व-घोषणा सादर करा."
+        }
       ],
       "official_application_url": "https://pmuy.gov.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://pmuy.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "Reports disagree on how many subsidised refills are allowed each year. Confirm on pmuy.gov.in.",
+        "helpline": "1800-266-6696"
       },
       "effective_date": null,
       "effective_date_note": "Verify active connection target/subsidy order date on pmuy.gov.in.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
       "deadline_note": "Check current Ujjwala 2.0 allocation status on pmuy.gov.in.",
       "rules": [
         {
           "id": "pmuy_cat",
           "type": "category_any",
-          "values": ["women"],
+          "values": [
+            "women"
+          ],
           "mandatory": true,
-          "label": "Adult woman applicant"
+          "label": {
+            "en": "Adult woman applicant",
+            "hi": "वयस्क महिला आवेदक",
+            "mr": "प्रौढ महिला अर्जदार"
+          }
         },
         {
           "id": "pmuy_age",
           "type": "age_min",
           "value": 18,
           "mandatory": true,
-          "label": "Minimum age 18 years"
+          "label": {
+            "en": "Minimum age 18 years",
+            "hi": "कम से कम 18 वर्ष की आयु",
+            "mr": "किमान 18 वर्षे वय"
+          }
         },
         {
           "id": "pmuy_no_lpg",
@@ -315,7 +503,11 @@
           "key": "has_existing_lpg_connection",
           "expected": false,
           "mandatory": true,
-          "label": "No existing LPG connection in the household",
+          "label": {
+            "en": "No existing LPG connection in the household",
+            "hi": "घर में पहले से LPG कनेक्शन नहीं",
+            "mr": "घरात आधीपासून LPG जोडणी नाही"
+          },
           "question": {
             "en": "Does any member of your household already have an LPG connection from any Oil Marketing Company?",
             "mr": "तुमच्या कुटुंबात कोणाकडे आधीच LPG गॅस जोडणी आहे का?",
@@ -328,14 +520,27 @@
           "key": "meets_pmuy_priority_category",
           "expected": true,
           "mandatory": true,
-          "label": "Eligible vulnerable/poor household category (SC/ST, PMAY-G, AAY, MBC, SECC, 14-point declaration, etc.)",
+          "label": {
+            "en": "Eligible vulnerable/poor household category (SC/ST, PMAY-G, AAY, MBC, SECC, 14-point declaration, etc.)",
+            "hi": "पात्र गरीब या वंचित परिवार (SC/ST, PMAY-G, AAY, SECC, 14-बिंदु घोषणा आदि)",
+            "mr": "पात्र गरीब किंवा वंचित कुटुंब (SC/ST, PMAY-G, AAY, SECC, 14-मुद्दे घोषणा इ.)"
+          },
           "question": {
             "en": "Does your household qualify under SC/ST, PMAY-G, AAY, MBC, forest dwellers, tea tribes, island residents, SECC, or 14-point poor household declaration?",
             "mr": "तुमचे कुटुंब SC/ST, PMAY-G, AAY, MBC, वनवासी किंवा गरीब कुटुंब (१४-कलमी घोषणापत्र) प्रवर्गात येते का?",
             "hi": "क्या आपका परिवार SC/ST, PMAY-G, AAY, MBC, वनवासी, SECC या 14-सूत्रीय गरीब परिवार घोषणा श्रेणी में आता है?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "women_family"
+      ],
+      "objective": {
+        "en": "Give women in poorer homes a clean cooking gas connection.",
+        "mr": "गरीब कुटुंबांतील महिलांना स्वयंपाकाचा गॅस जोडणी देणे.",
+        "hi": "गरीब परिवारों की महिलाओं को रसोई गैस कनेक्शन देना।"
+      }
     },
     {
       "id": "ssy",
@@ -349,38 +554,65 @@
       "department": "Department of Economic Affairs / India Post",
       "jurisdiction": "Central (All India)",
       "level": "central",
-      "citizen_categories": ["children_adolescents", "women"],
+      "citizen_categories": [
+        "children_adolescents",
+        "women"
+      ],
       "target_occupations": [],
       "benefits": {
         "en": "Government-backed small savings account for a girl child (Rs. 250 min to Rs. 1.5 Lakh max per FY) with EEE tax exemption and up to 50% withdrawal at age 18 for higher education.",
         "mr": "मुलीसाठी शासन-समर्थित बचत खाते (वार्षिक Rs. 250 ते Rs. 1.5 लाख), करमुक्त परतावा आणि वयाच्या १८ नंतर उच्च शिक्षणासाठी ५०% पर्यंत रक्कम काढता येते.",
         "hi": "बालिका के लिए सरकारी बचत खाता (प्रति वर्ष Rs. 250 से Rs. 1.5 लाख), EEE कर छूट और 18 वर्ष की आयु के बाद उच्च शिक्षा हेतु 50% तक निकासी।"
       },
-      "required_documents": ["age_or_birth_certificate", "identity_proof", "address_proof"],
+      "required_documents": [
+        "age_or_birth_certificate",
+        "identity_proof",
+        "address_proof"
+      ],
       "document_notes": "Girl child birth certificate plus guardian identity/address proof and photos.",
       "application_steps": [
-        "Visit an authorized commercial bank or post office.",
-        "Submit SSY account opening form with girl child birth certificate and guardian KYC.",
-        "Deposit minimum Rs. 250 to activate the account."
+        {
+          "en": "Visit an authorized commercial bank or post office.",
+          "hi": "अधिकृत बैंक या डाकघर जाएँ।",
+          "mr": "अधिकृत बँक किंवा पोस्ट ऑफिसमध्ये जा."
+        },
+        {
+          "en": "Submit SSY account opening form with girl child birth certificate and guardian KYC.",
+          "hi": "बेटी के जन्म प्रमाणपत्र और अभिभावक के KYC के साथ खाता फ़ॉर्म जमा करें।",
+          "mr": "मुलीचा जन्म दाखला आणि पालकाच्या KYC सह खाते फॉर्म सादर करा."
+        },
+        {
+          "en": "Deposit minimum Rs. 250 to activate the account.",
+          "hi": "खाता चालू करने के लिए कम से कम 250 रुपये जमा करें।",
+          "mr": "खाते सुरू करण्यासाठी किमान 250 रुपये भरा."
+        }
       ],
       "official_application_url": "https://www.nsiindia.gov.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://www.nsiindia.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "The withdrawal and two-daughter rules could not be read in an official text. Confirm with the bank or post office."
       },
       "effective_date": null,
       "effective_date_note": "Interest rate is revised periodically by Ministry of Finance; verify latest rate on nsiindia.gov.in.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
       "deadline_note": "Account must be opened before the girl child turns 10 years old.",
       "rules": [
         {
           "id": "ssy_cat",
           "type": "category_any",
-          "values": ["children_adolescents", "women"],
+          "values": [
+            "children_adolescents",
+            "women"
+          ],
           "mandatory": true,
-          "label": "Children/Adolescents or Women (parent/guardian) category"
+          "label": {
+            "en": "Children/Adolescents or Women (parent/guardian) category",
+            "hi": "बच्चे/किशोर या महिला (माता-पिता/अभिभावक)",
+            "mr": "मुले/किशोर किंवा महिला (पालक)"
+          }
         },
         {
           "id": "ssy_girl_age",
@@ -388,7 +620,11 @@
           "key": "has_girl_child_under_10",
           "expected": true,
           "mandatory": true,
-          "label": "Account is for a girl child aged under 10 years",
+          "label": {
+            "en": "Account is for a girl child aged under 10 years",
+            "hi": "खाता 10 वर्ष से कम आयु की बेटी के लिए",
+            "mr": "खाते 10 वर्षांखालील मुलीसाठी"
+          },
           "question": {
             "en": "Are you opening this account for a girl child who is currently under 10 years of age?",
             "mr": "तुम्ही हे खाते १० वर्षांखालील मुलीसाठी उघडत आहात का?",
@@ -401,14 +637,27 @@
           "key": "within_family_ssy_account_limit",
           "expected": true,
           "mandatory": true,
-          "label": "Within family account limit (max 2 girl children; twins/triplets exception applies)",
+          "label": {
+            "en": "Within family account limit (max 2 girl children; twins/triplets exception applies)",
+            "hi": "परिवार की खाता सीमा के भीतर (अधिकतम 2 बेटियाँ; जुड़वाँ/तीन बच्चों पर छूट)",
+            "mr": "कुटुंबाच्या खाते मर्यादेत (कमाल 2 मुली; जुळ्या/तिळ्यांसाठी सूट)"
+          },
           "question": {
             "en": "Does your family have fewer than 2 existing SSY accounts (or qualify under the twins/triplets exception)?",
             "mr": "तुमच्या कुटुंबात आधीपासून २ पेक्षा कमी SSY खाती आहेत का (जुळ्या/तिळ्यांचा अपवाद लागू असल्यास होय)?",
             "hi": "क्या आपके परिवार में 2 से कम मौजूदा SSY खाते हैं (जुड़वाँ/तिड़वाँ अपवाद लागू होने पर हाँ चुनें)?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "women_family"
+      ],
+      "objective": {
+        "en": "Help families save for a daughter's education and future.",
+        "mr": "मुलीच्या शिक्षण आणि भविष्यासाठी बचतीस मदत करणे.",
+        "hi": "बेटी की पढ़ाई और भविष्य के लिए बचत में मदद करना।"
+      }
     },
     {
       "id": "nmmss",
@@ -422,52 +671,93 @@
       "department": "Department of School Education and Literacy",
       "jurisdiction": "Central (All India — Govt/Aided/Local body schools)",
       "level": "central",
-      "citizen_categories": ["children_adolescents", "students_youth"],
-      "target_occupations": ["student"],
+      "citizen_categories": [
+        "children_adolescents",
+        "students_youth"
+      ],
+      "target_occupations": [
+        "student"
+      ],
       "benefits": {
         "en": "Scholarship of Rs. 12,000 per annum (Rs. 1,000/month) from Class IX to Class XII via DBT on National Scholarship Portal.",
         "mr": "इयत्ता ९ वी ते १२ वी साठी वार्षिक Rs. 12,000 (Rs. 1,000/महिना) थेट बँक खात्यात (NSP पोर्टल).",
         "hi": "कक्षा 9 से 12 तक प्रति वर्ष Rs. 12,000 (Rs. 1,000/माह) राष्ट्रीय छात्रवृत्ति पोर्टल (NSP) से DBT द्वारा।"
       },
-      "required_documents": ["identity_proof", "income_certificate", "education_certificate", "bank_passbook"],
+      "required_documents": [
+        "identity_proof",
+        "income_certificate",
+        "education_certificate",
+        "bank_passbook"
+      ],
       "document_notes": "Caste/disability certificates required if claiming relaxation.",
       "application_steps": [
-        "Qualify in the state-level NMMSS selection test (MAT + SAT).",
-        "Ensure family annual income certificate is within Rs. 3,50,000.",
-        "Apply/renew through the National Scholarship Portal (NSP)."
+        {
+          "en": "Qualify in the state-level NMMSS selection test (MAT + SAT).",
+          "hi": "राज्य स्तरीय NMMSS चयन परीक्षा (MAT + SAT) उत्तीर्ण करें।",
+          "mr": "राज्यस्तरीय NMMSS निवड परीक्षा (MAT + SAT) उत्तीर्ण करा."
+        },
+        {
+          "en": "Ensure family annual income certificate is within Rs. 3,50,000.",
+          "hi": "आय प्रमाणपत्र 3,50,000 रुपये की सीमा के भीतर होना चाहिए।",
+          "mr": "उत्पन्न दाखला 3,50,000 रुपयांच्या मर्यादेत असावा."
+        },
+        {
+          "en": "Apply/renew through the National Scholarship Portal (NSP).",
+          "hi": "राष्ट्रीय छात्रवृत्ति पोर्टल (NSP) पर आवेदन या नवीनीकरण करें।",
+          "mr": "राष्ट्रीय शिष्यवृत्ती पोर्टलवर (NSP) अर्ज किंवा नूतनीकरण करा."
+        }
       ],
-      "official_application_url": "https://www.myscheme.gov.in/",
+      "official_application_url": "https://scholarships.gov.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
-        "official_portal": "https://dsel.education.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "official_portal": "https://scholarships.gov.in/",
+        "verification_method": "public_web_reference_review",
+        "verified_deadline_date": "2026-11-15",
+        "helpline": "0120-6619540"
       },
       "effective_date": null,
       "effective_date_note": "Verify current academic year NSP window on myscheme.gov.in / scholarships.gov.in.",
-      "last_verified_date": "2026-12-28",
+      "last_verified_date": "2026-12-29",
       "verification_status": "reference_verified",
-      "deadline_note": "Annual state exam & NSP portal deadlines apply.",
+      "deadline_note": "Applications for 2026-27 closed on 15 November 2026. Check scholarships.gov.in for the next cycle.",
       "rules": [
         {
           "id": "nmmss_cat",
           "type": "category_any",
-          "values": ["students_youth", "children_adolescents"],
+          "values": [
+            "students_youth",
+            "children_adolescents"
+          ],
           "mandatory": true,
-          "label": "Student or Children/Adolescents category"
+          "label": {
+            "en": "Student or Children/Adolescents category",
+            "hi": "छात्र या बच्चे/किशोर",
+            "mr": "विद्यार्थी किंवा मुले/किशोर"
+          }
         },
         {
           "id": "nmmss_occ",
           "type": "occupation_any",
-          "values": ["student"],
+          "values": [
+            "student"
+          ],
           "mandatory": true,
-          "label": "Occupation includes Student"
+          "label": {
+            "en": "Occupation includes Student",
+            "hi": "पेशे में छात्र चुना गया",
+            "mr": "व्यवसायात विद्यार्थी निवडले आहे"
+          }
         },
         {
           "id": "nmmss_income",
           "type": "income_max",
           "value": 350000,
           "mandatory": true,
-          "label": "Parental/family annual income up to Rs. 3,50,000"
+          "label": {
+            "en": "Parental/family annual income up to Rs. 3,50,000",
+            "hi": "परिवार की सालाना आय 3,50,000 रुपये तक",
+            "mr": "कुटुंबाचे वार्षिक उत्पन्न 3,50,000 रुपयांपर्यंत"
+          }
         },
         {
           "id": "nmmss_school",
@@ -475,7 +765,11 @@
           "key": "attends_govt_or_aided_school_class9_to_12",
           "expected": true,
           "mandatory": true,
-          "label": "Regular student (Class IX–XII) in Govt/Aided/Local body school (not KVS/JNV/private)",
+          "label": {
+            "en": "Regular student (Class IX–XII) in Govt/Aided/Local body school (not KVS/JNV/private)",
+            "hi": "सरकारी/सहायता प्राप्त/स्थानीय निकाय स्कूल में कक्षा 9–12 का नियमित छात्र (KVS/JNV/निजी नहीं)",
+            "mr": "सरकारी/अनुदानित/स्थानिक संस्था शाळेत इयत्ता 9–12 चा नियमित विद्यार्थी (KVS/JNV/खासगी नाही)"
+          },
           "question": {
             "en": "Is the student enrolled regularly in Class IX–XII at a Government, Government-aided, or local body school (excluding KVS, JNV, and private schools)?",
             "mr": "विद्यार्थी शासकीय, अनुदानित किंवा स्थानिक स्वराज्य संस्थेच्या शाळेत (इ. ९ ते १२) नियमित शिकत आहे का (KVS/JNV/खाजगी वगळून)?",
@@ -488,14 +782,27 @@
           "key": "cleared_nmmss_selection_test",
           "expected": true,
           "mandatory": true,
-          "label": "Cleared state NMMSS selection test (MAT & SAT)",
+          "label": {
+            "en": "Cleared state NMMSS selection test (MAT & SAT)",
+            "hi": "राज्य की NMMSS चयन परीक्षा (MAT और SAT) उत्तीर्ण",
+            "mr": "राज्य NMMSS निवड परीक्षा (MAT आणि SAT) उत्तीर्ण"
+          },
           "question": {
             "en": "Has the student cleared the state-level NMMSS selection examination (MAT & SAT)?",
             "mr": "विद्यार्थ्याने राज्यस्तरीय NMMSS परीक्षा (MAT व SAT) उत्तीर्ण केली आहे का?",
             "hi": "क्या छात्र ने राज्य-स्तरीय NMMSS चयन परीक्षा (MAT एवं SAT) उत्तीर्ण की है?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "education"
+      ],
+      "objective": {
+        "en": "Help good students from low-income families stay in school.",
+        "mr": "कमी उत्पन्नाच्या कुटुंबांतील हुशार विद्यार्थ्यांना शाळेत टिकवणे.",
+        "hi": "कम आय वाले परिवारों के होनहार छात्रों को स्कूल में बनाए रखना।"
+      }
     },
     {
       "id": "pmkvy-4",
@@ -509,39 +816,71 @@
       "department": "Skill Development and Entrepreneurship",
       "jurisdiction": "Central (All India)",
       "level": "central",
-      "citizen_categories": ["students_youth", "unorganised_daily_wage_workers", "women", "persons_with_disabilities"],
-      "target_occupations": ["student", "unemployed_seeking_work", "daily_wage_worker", "artisan_craftsperson", "gig_delivery_worker"],
+      "citizen_categories": [
+        "students_youth",
+        "unorganised_daily_wage_workers",
+        "women",
+        "persons_with_disabilities"
+      ],
+      "target_occupations": [
+        "student",
+        "unemployed_seeking_work",
+        "daily_wage_worker",
+        "artisan_craftsperson",
+        "gig_delivery_worker"
+      ],
       "benefits": {
         "en": "Free industry-aligned short-term skill training and Recognition of Prior Learning (RPL), nationally recognized NSQF certificate, on-the-job training exposure, and placement assistance.",
         "mr": "मोफत उद्योग-केंद्रित कौशल्य प्रशिक्षण, राष्ट्रीय मान्यताप्राप्त प्रमाणपत्र आणि रोजगार मार्गदर्शन.",
         "hi": "निःशुल्क उद्योग-आधारित कौशल प्रशिक्षण, राष्ट्रीय स्तर का NSQF प्रमाण पत्र और प्लेसमेंट सहायता।"
       },
-      "required_documents": ["identity_proof", "education_certificate", "bank_passbook"],
+      "required_documents": [
+        "identity_proof",
+        "education_certificate",
+        "bank_passbook"
+      ],
       "document_notes": "Aadhaar and Aadhaar-linked mobile number required on Skill India Digital Hub.",
       "application_steps": [
-        "Register on Skill India Digital Hub (skillindiadigital.gov.in).",
-        "Pick an eligible short-term or RPL job role matching your background.",
-        "Complete training and assessment to receive NSQF certification."
+        {
+          "en": "Register on Skill India Digital Hub (skillindiadigital.gov.in).",
+          "hi": "skillindiadigital.gov.in पर पंजीकरण करें।",
+          "mr": "skillindiadigital.gov.in वर नोंदणी करा."
+        },
+        {
+          "en": "Pick an eligible short-term or RPL job role matching your background.",
+          "hi": "अपनी योग्यता के अनुसार अल्पकालिक या RPL कोर्स चुनें।",
+          "mr": "तुमच्या पात्रतेनुसार अल्पकालीन किंवा RPL कोर्स निवडा."
+        },
+        {
+          "en": "Complete training and assessment to receive NSQF certification.",
+          "hi": "प्रशिक्षण और मूल्यांकन पूरा करके NSQF प्रमाणपत्र पाएँ।",
+          "mr": "प्रशिक्षण आणि मूल्यमापन पूर्ण करून NSQF प्रमाणपत्र मिळवा."
+        }
       ],
       "official_application_url": "https://www.skillindiadigital.gov.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://www.skillindiadigital.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "Age limits also vary by course. Confirm on the course page."
       },
       "effective_date": null,
       "effective_date_note": "Verify current batch availability and course-specific age/education rules on skillindiadigital.gov.in.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
       "deadline_note": "Rolling batch admissions across training centres.",
       "rules": [
         {
           "id": "pmkvy_age",
           "type": "age_range",
           "min": 15,
-          "max": 45,
+          "max": 59,
           "mandatory": true,
-          "label": "Age between 15 and 45 years (some industrial roles require 18+)"
+          "label": {
+            "en": "Age 15 to 45 for short-term training, or 18 to 59 for Recognition of Prior Learning",
+            "hi": "अल्पकालिक प्रशिक्षण के लिए 15 से 45 वर्ष, या पूर्व कौशल मान्यता (RPL) के लिए 18 से 59 वर्ष",
+            "mr": "अल्पकालीन प्रशिक्षणासाठी 15 ते 45 वर्षे, किंवा पूर्व कौशल्य मान्यतेसाठी (RPL) 18 ते 59 वर्षे"
+          }
         },
         {
           "id": "pmkvy_citizen",
@@ -549,14 +888,27 @@
           "key": "is_indian_citizen",
           "expected": true,
           "mandatory": true,
-          "label": "Indian citizen",
+          "label": {
+            "en": "Indian citizen",
+            "hi": "भारतीय नागरिक",
+            "mr": "भारतीय नागरिक"
+          },
           "question": {
             "en": "Is the applicant an Indian citizen meeting the basic educational prerequisite for the chosen skill role?",
             "mr": "अर्जदार भारतीय नागरिक असून निवडलेल्या अभ्यासक्रमाची मूलभूत पात्रता पूर्ण करतो का?",
             "hi": "क्या आवेदक भारतीय नागरिक है और चुने गए कौशल कोर्स की बुनियादी योग्यता पूरी करता है?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "training"
+      ],
+      "objective": {
+        "en": "Train young people in skills that lead to work.",
+        "mr": "युवकांना रोजगार देणारी कौशल्ये शिकवणे.",
+        "hi": "युवाओं को रोज़गार दिलाने वाले कौशल सिखाना।"
+      }
     },
     {
       "id": "pm-sym",
@@ -570,38 +922,73 @@
       "department": "Labour and Employment",
       "jurisdiction": "Central (All India)",
       "level": "central",
-      "citizen_categories": ["unorganised_daily_wage_workers", "farmers_agricultural_workers"],
-      "target_occupations": ["daily_wage_worker", "construction_worker", "domestic_worker", "street_vendor", "agricultural_worker", "artisan_craftsperson", "gig_delivery_worker"],
+      "citizen_categories": [
+        "unorganised_daily_wage_workers",
+        "farmers_agricultural_workers"
+      ],
+      "target_occupations": [
+        "daily_wage_worker",
+        "construction_worker",
+        "domestic_worker",
+        "street_vendor",
+        "agricultural_worker",
+        "artisan_craftsperson",
+        "gig_delivery_worker"
+      ],
       "benefits": {
         "en": "Voluntary contributory pension providing minimum assured Rs. 3,000/month after age 60, with 50:50 matching government contribution and 50% family pension to spouse.",
         "mr": "वय ६० नंतर किमान Rs. 3,000/महिना निश्चित पेन्शन (सरकारचे ५०% समान योगदान व जोडीदारास ५०% कुटुंब पेन्शन).",
         "hi": "60 वर्ष की आयु के बाद न्यूनतम Rs. 3,000/माह सुनिश्चित पेंशन (50:50 सरकारी योगदान और जीवनसाथी को 50% पारिवारिक पेंशन)।"
       },
-      "required_documents": ["identity_proof", "bank_passbook", "worker_registration"],
+      "required_documents": [
+        "identity_proof",
+        "bank_passbook",
+        "worker_registration"
+      ],
       "document_notes": "Aadhaar and savings/Jan-Dhan bank account with IFSC for auto-debit are required; enrol via CSC or maandhan.in.",
       "application_steps": [
-        "Confirm monthly income is Rs. 15,000 or less (Rs. 1,80,000/year).",
-        "Visit the nearest CSC with Aadhaar and savings bank passbook.",
-        "Set up auto-debit mandate for age-based monthly contribution."
+        {
+          "en": "Confirm monthly income is Rs. 15,000 or less (Rs. 1,80,000/year).",
+          "hi": "जाँचें कि मासिक आय 15,000 रुपये या कम है।",
+          "mr": "मासिक उत्पन्न 15,000 रुपये किंवा कमी आहे का ते तपासा."
+        },
+        {
+          "en": "Visit the nearest CSC with Aadhaar and savings bank passbook.",
+          "hi": "आधार और बैंक पासबुक लेकर नज़दीकी CSC जाएँ।",
+          "mr": "आधार आणि बँक पासबुक घेऊन जवळच्या CSC मध्ये जा."
+        },
+        {
+          "en": "Set up auto-debit mandate for age-based monthly contribution.",
+          "hi": "आयु के अनुसार मासिक योगदान के लिए ऑटो-डेबिट चालू करें।",
+          "mr": "वयानुसार मासिक योगदानासाठी ऑटो-डेबिट सुरू करा."
+        }
       ],
-      "official_application_url": "https://labour.gov.in/",
+      "official_application_url": "https://maandhan.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://labour.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "The EPFO, ESIC and NPS exclusions could not be read in an official text. Confirm at a CSC."
       },
       "effective_date": null,
       "effective_date_note": "Verify current contribution table on labour.gov.in / myScheme.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
       "deadline_note": "Open rolling enrolment for ages 18 to 40.",
       "rules": [
         {
           "id": "pmsym_cat",
           "type": "category_any",
-          "values": ["unorganised_daily_wage_workers", "farmers_agricultural_workers"],
+          "values": [
+            "unorganised_daily_wage_workers",
+            "farmers_agricultural_workers"
+          ],
           "mandatory": true,
-          "label": "Unorganised worker sector category"
+          "label": {
+            "en": "Unorganised worker sector category",
+            "hi": "असंगठित क्षेत्र का कामगार",
+            "mr": "असंघटित क्षेत्रातील कामगार"
+          }
         },
         {
           "id": "pmsym_age",
@@ -609,21 +996,33 @@
           "min": 18,
           "max": 40,
           "mandatory": true,
-          "label": "Entry age 18 to 40 years"
+          "label": {
+            "en": "Entry age 18 to 40 years",
+            "hi": "जुड़ते समय आयु 18 से 40 वर्ष",
+            "mr": "सहभागी होताना वय 18 ते 40 वर्षे"
+          }
         },
         {
           "id": "pmsym_income",
           "type": "income_max",
           "value": 180000,
           "mandatory": true,
-          "label": "Monthly income Rs. 15,000 or less (approx. Rs. 1,80,000/year)"
+          "label": {
+            "en": "Monthly income Rs. 15,000 or less (approx. Rs. 1,80,000/year)",
+            "hi": "मासिक आय 15,000 रुपये या कम (लगभग 1,80,000 रुपये सालाना)",
+            "mr": "मासिक उत्पन्न 15,000 रुपये किंवा कमी (सुमारे 1,80,000 रुपये वार्षिक)"
+          }
         },
         {
           "id": "pmsym_tax",
           "type": "income_tax_payer",
           "expected": false,
           "mandatory": true,
-          "label": "Not an income tax payer"
+          "label": {
+            "en": "Not an income tax payer",
+            "hi": "आयकर दाता नहीं",
+            "mr": "आयकर भरत नाही"
+          }
         },
         {
           "id": "pmsym_social",
@@ -631,14 +1030,27 @@
           "key": "covered_by_epfo_esic_nps",
           "expected": false,
           "mandatory": true,
-          "label": "Not covered under EPFO, ESIC, or NPS",
+          "label": {
+            "en": "Not covered under EPFO, ESIC, or NPS",
+            "hi": "EPFO, ESIC या NPS में शामिल नहीं",
+            "mr": "EPFO, ESIC किंवा NPS मध्ये समाविष्ट नाही"
+          },
           "question": {
             "en": "Are you currently covered under statutory schemes like EPFO, ESIC, or NPS?",
             "mr": "तुम्ही सध्या EPFO, ESIC किंवा NPS अंतर्गत नोंदणीकृत आहात का?",
             "hi": "क्या आप वर्तमान में EPFO, ESIC या NPS के अंतर्गत आते हैं?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "pension"
+      ],
+      "objective": {
+        "en": "Give unorganised workers a pension in old age.",
+        "mr": "असंघटित कामगारांना म्हातारपणी पेन्शन देणे.",
+        "hi": "असंगठित कामगारों को बुढ़ापे में पेंशन देना।"
+      }
     },
     {
       "id": "e-shram",
@@ -652,38 +1064,73 @@
       "department": "Labour and Employment",
       "jurisdiction": "Central (All India)",
       "level": "central",
-      "citizen_categories": ["unorganised_daily_wage_workers", "farmers_agricultural_workers"],
-      "target_occupations": ["daily_wage_worker", "construction_worker", "domestic_worker", "street_vendor", "agricultural_worker", "artisan_craftsperson", "gig_delivery_worker"],
+      "citizen_categories": [
+        "unorganised_daily_wage_workers",
+        "farmers_agricultural_workers"
+      ],
+      "target_occupations": [
+        "daily_wage_worker",
+        "construction_worker",
+        "domestic_worker",
+        "street_vendor",
+        "agricultural_worker",
+        "artisan_craftsperson",
+        "gig_delivery_worker"
+      ],
       "benefits": {
         "en": "Free 12-digit UAN e-Shram card with PMSBY accidental insurance linkage (Rs. 2L death/total disability, Rs. 1L partial disability) and welfare scheme portability via myScheme.",
         "mr": "मोफत १२-अंकी UAN ई-श्रम कार्ड, अपघात विमा जोडणी (PMSBY) आणि myScheme द्वारे कल्याणकारी योजनांची जोडणी.",
         "hi": "निःशुल्क 12-अंकों का UAN ई-श्रम कार्ड, दुर्घटना बीमा (PMSBY) जुड़ाव और myScheme के माध्यम से योजनाओं तक पहुँच।"
       },
-      "required_documents": ["identity_proof", "bank_passbook"],
+      "required_documents": [
+        "identity_proof",
+        "bank_passbook"
+      ],
       "document_notes": "Aadhaar-linked active mobile number is required for OTP verification.",
       "application_steps": [
-        "Visit eshram.gov.in or your nearest CSC.",
-        "Verify Aadhaar via OTP and enter occupation and bank details.",
-        "Download your free digital e-Shram UAN card."
+        {
+          "en": "Visit eshram.gov.in or your nearest CSC.",
+          "hi": "eshram.gov.in या नज़दीकी CSC पर जाएँ।",
+          "mr": "eshram.gov.in किंवा जवळच्या CSC वर जा."
+        },
+        {
+          "en": "Verify Aadhaar via OTP and enter occupation and bank details.",
+          "hi": "OTP से आधार सत्यापित करें, फिर पेशा और बैंक विवरण भरें।",
+          "mr": "OTP ने आधार पडताळा, नंतर व्यवसाय आणि बँक तपशील भरा."
+        },
+        {
+          "en": "Download your free digital e-Shram UAN card.",
+          "hi": "अपना मुफ़्त डिजिटल ई-श्रम कार्ड डाउनलोड करें।",
+          "mr": "तुमचे मोफत डिजिटल ई-श्रम कार्ड डाउनलोड करा."
+        }
       ],
       "official_application_url": "https://eshram.gov.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://eshram.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "Sources differ on whether the age limit of 59 still applies. Confirm on eshram.gov.in.",
+        "helpline": "14434"
       },
       "effective_date": null,
       "effective_date_note": "Verify latest e-Shram One-Stop Solution updates on eshram.gov.in.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
       "deadline_note": "Rolling free registration.",
       "rules": [
         {
           "id": "eshram_cat",
           "type": "category_any",
-          "values": ["unorganised_daily_wage_workers", "farmers_agricultural_workers"],
+          "values": [
+            "unorganised_daily_wage_workers",
+            "farmers_agricultural_workers"
+          ],
           "mandatory": true,
-          "label": "Unorganised worker sector category"
+          "label": {
+            "en": "Unorganised worker sector category",
+            "hi": "असंगठित क्षेत्र का कामगार",
+            "mr": "असंघटित क्षेत्रातील कामगार"
+          }
         },
         {
           "id": "eshram_age",
@@ -691,14 +1138,22 @@
           "min": 16,
           "max": 59,
           "mandatory": true,
-          "label": "Age between 16 and 59 years"
+          "label": {
+            "en": "Age between 16 and 59 years",
+            "hi": "आयु 16 से 59 वर्ष",
+            "mr": "वय 16 ते 59 वर्षे"
+          }
         },
         {
           "id": "eshram_tax",
           "type": "income_tax_payer",
           "expected": false,
           "mandatory": true,
-          "label": "Not an income tax payer"
+          "label": {
+            "en": "Not an income tax payer",
+            "hi": "आयकर दाता नहीं",
+            "mr": "आयकर भरत नाही"
+          }
         },
         {
           "id": "eshram_epfo",
@@ -706,14 +1161,28 @@
           "key": "covered_by_epfo_esic_nps",
           "expected": false,
           "mandatory": true,
-          "label": "Not a member of EPFO/ESIC",
+          "label": {
+            "en": "Not a member of EPFO/ESIC",
+            "hi": "EPFO/ESIC का सदस्य नहीं",
+            "mr": "EPFO/ESIC चा सदस्य नाही"
+          },
           "question": {
             "en": "Are you an active member of EPFO or ESIC, or a government employee?",
             "mr": "तुम्ही EPFO किंवा ESIC चे सक्रिय सदस्य अथवा सरकारी कर्मचारी आहात का?",
             "hi": "क्या आप EPFO या ESIC के सक्रिय सदस्य या सरकारी कर्मचारी हैं?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "work_benefits",
+        "insurance"
+      ],
+      "objective": {
+        "en": "Register unorganised workers so they can receive welfare benefits.",
+        "mr": "असंघटित कामगारांची नोंदणी करणे, जेणेकरून त्यांना लाभ मिळतील.",
+        "hi": "असंगठित कामगारों का पंजीकरण करना ताकि उन्हें लाभ मिल सकें।"
+      }
     },
     {
       "id": "pm-svanidhi",
@@ -727,38 +1196,65 @@
       "department": "Urban Livelihoods",
       "jurisdiction": "Central (All India — Urban Local Bodies & peri-urban)",
       "level": "central",
-      "citizen_categories": ["unorganised_daily_wage_workers"],
-      "target_occupations": ["street_vendor"],
+      "citizen_categories": [
+        "unorganised_daily_wage_workers"
+      ],
+      "target_occupations": [
+        "street_vendor"
+      ],
       "benefits": {
-        "en": "Collateral-free graded working capital loans (first tranche Rs. 10,000–15,000 as per active guidelines, higher tranches on repayment), 7% p.a. interest subsidy, and digital cashback incentives.",
-        "mr": "विनातारण कार्यशील भांडवल कर्ज, वेळेवर परतफेडीवर ७% वार्षिक व्याज अनुदान आणि डिजिटल व्यवहार कॅशबॅक.",
-        "hi": "बिना गारंटी कार्यशील पूंजी ऋण, समय पर पुनर्भुगतान पर 7% वार्षिक ब्याज सब्सिडी और डिजिटल लेनदेन कैशबैक।"
+        "en": "Collateral-free working capital loans for street vendors, starting with a first loan of up to Rs. 15,000 and larger loans after repayment, with interest subsidy and digital cashback.",
+        "hi": "रेहड़ी-पटरी विक्रेताओं के लिए बिना गारंटी का कार्यशील पूँजी ऋण। पहला ऋण 15,000 रुपये तक, चुकाने के बाद बड़ा ऋण, साथ में ब्याज सब्सिडी और डिजिटल कैशबैक।",
+        "mr": "पथविक्रेत्यांसाठी विनातारण खेळते भांडवल कर्ज. पहिले कर्ज 15,000 रुपयांपर्यंत, परतफेडीनंतर मोठे कर्ज, सोबत व्याज अनुदान आणि डिजिटल कॅशबॅक."
       },
-      "required_documents": ["identity_proof", "bank_passbook", "worker_registration"],
+      "required_documents": [
+        "identity_proof",
+        "bank_passbook",
+        "worker_registration"
+      ],
       "document_notes": "Requires ULB Certificate of Vending / ID Card OR Letter of Recommendation (LoR) from ULB/TVC.",
       "application_steps": [
-        "Verify survey status or request a Letter of Recommendation (LoR) from your ULB/TVC.",
-        "Prepare Aadhaar and bank passbook.",
-        "Apply online via official portal or at a CSC / lending institution."
+        {
+          "en": "Verify survey status or request a Letter of Recommendation (LoR) from your ULB/TVC.",
+          "hi": "सर्वे में अपना नाम देखें या शहरी निकाय से सिफ़ारिश पत्र माँगें।",
+          "mr": "सर्वेक्षणात तुमचे नाव पाहा किंवा नागरी संस्थेकडून शिफारसपत्र मागा."
+        },
+        {
+          "en": "Prepare Aadhaar and bank passbook.",
+          "hi": "आधार और बैंक पासबुक तैयार रखें।",
+          "mr": "आधार आणि बँक पासबुक तयार ठेवा."
+        },
+        {
+          "en": "Apply online via official portal or at a CSC / lending institution.",
+          "hi": "आधिकारिक पोर्टल, CSC या ऋण देने वाली संस्था से आवेदन करें।",
+          "mr": "अधिकृत पोर्टल, CSC किंवा कर्ज देणाऱ्या संस्थेतून अर्ज करा."
+        }
       ],
       "official_application_url": "https://www.jansamarth.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://www.jansamarth.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "Loan amounts and the 2030 end date come from published summaries of the August 2025 Cabinet decision."
       },
       "effective_date": null,
       "effective_date_note": "Verify latest restructured tranche amounts and extension window on official MoHUA/JanSamarth portals.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
-      "deadline_note": "Check current scheme extension dates before applying.",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
+      "deadline_note": "Lending period reported as extended to 31 March 2030. Confirm on the official portal.",
       "rules": [
         {
           "id": "sva_occ",
           "type": "occupation_any",
-          "values": ["street_vendor"],
+          "values": [
+            "street_vendor"
+          ],
           "mandatory": true,
-          "label": "Occupation includes Street Vendor / Hawker"
+          "label": {
+            "en": "Occupation includes Street Vendor / Hawker",
+            "hi": "रेहड़ी-पटरी विक्रेता या फेरीवाला",
+            "mr": "पथविक्रेता किंवा फेरीवाला"
+          }
         },
         {
           "id": "sva_ulb",
@@ -766,7 +1262,11 @@
           "key": "vends_in_ulb_limits",
           "expected": true,
           "mandatory": true,
-          "label": "Vends within urban / peri-urban ULB limits",
+          "label": {
+            "en": "Vends within urban / peri-urban ULB limits",
+            "hi": "शहरी निकाय या आसपास के क्षेत्र में बिक्री",
+            "mr": "नागरी संस्था किंवा लगतच्या क्षेत्रात विक्री"
+          },
           "question": {
             "en": "Do you vend goods or services within Urban Local Body (ULB) limits (including surrounding peri-urban areas)?",
             "mr": "तुम्ही शहरी स्थानिक स्वराज्य संस्थेच्या (नगरपालिका/महानगरपालिका) हद्दीत व्यवसाय करता का?",
@@ -779,14 +1279,27 @@
           "key": "has_cov_or_lor",
           "expected": true,
           "mandatory": true,
-          "label": "Has Certificate of Vending (CoV) / ID card or ULB Letter of Recommendation (LoR)",
+          "label": {
+            "en": "Has Certificate of Vending (CoV) / ID card or ULB Letter of Recommendation (LoR)",
+            "hi": "विक्रय प्रमाणपत्र/पहचान पत्र या शहरी निकाय का सिफ़ारिश पत्र है",
+            "mr": "विक्री प्रमाणपत्र/ओळखपत्र किंवा नागरी संस्थेचे शिफारसपत्र आहे"
+          },
           "question": {
             "en": "Do you have a ULB Certificate of Vending / ID card, survey inclusion, or a Letter of Recommendation (LoR)?",
             "mr": "तुमच्याकडे फेरीवाला प्रमाणपत्र (CoV), सर्वेक्षण नोंद किंवा शिफारस पत्र (LoR) आहे का?",
             "hi": "क्या आपके पास वेंडिंग प्रमाण पत्र (CoV), सर्वेक्षण नाम या अनुशंसा पत्र (LoR) है?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "business"
+      ],
+      "objective": {
+        "en": "Give street vendors small working-capital loans.",
+        "mr": "पथविक्रेत्यांना व्यवसायासाठी लहान कर्ज देणे.",
+        "hi": "रेहड़ी-पटरी वालों को काम के लिए छोटे ऋण देना।"
+      }
     },
     {
       "id": "ignoaps",
@@ -800,54 +1313,98 @@
       "department": "National Social Assistance Programme (NSAP)",
       "jurisdiction": "Central (with State/UT top-ups)",
       "level": "central",
-      "citizen_categories": ["senior_citizens"],
+      "citizen_categories": [
+        "senior_citizens"
+      ],
       "target_occupations": [],
       "benefits": {
         "en": "Central baseline pension of Rs. 200/month (ages 60–79) or Rs. 500/month (age 80+); many states add state top-ups over and above the central share.",
         "mr": "केंद्राचे किमान पेन्शन: वय ६०–७९ साठी Rs. 200/महिना आणि वय ८०+ साठी Rs. 500/महिना (अनेक राज्यांत अतिरिक्त राज्य हिस्सा मिळतो).",
         "hi": "केंद्र की मूल पेंशन: आयु 60–79 हेतु Rs. 200/माह तथा 80+ हेतु Rs. 500/माह (कई राज्यों में अतिरिक्त राज्य सहायता जुड़ती है)।"
       },
-      "required_documents": ["age_or_birth_certificate", "identity_proof", "address_proof", "ration_card", "bank_passbook"],
+      "required_documents": [
+        "age_or_birth_certificate",
+        "identity_proof",
+        "address_proof",
+        "ration_card",
+        "bank_passbook"
+      ],
       "document_notes": "BPL list inclusion or BPL certificate is mandatory.",
       "application_steps": [
-        "Confirm household BPL status with local Panchayat / Municipal office.",
-        "Submit age proof, BPL proof, Aadhaar, and bank/post office passbook.",
-        "Apply via local Social Welfare office, UMANG, or NSAP channel."
+        {
+          "en": "Confirm household BPL status with local Panchayat / Municipal office.",
+          "hi": "पंचायत या नगरपालिका कार्यालय में परिवार की BPL स्थिति जाँचें।",
+          "mr": "पंचायत किंवा नगरपालिका कार्यालयात कुटुंबाची BPL स्थिती तपासा."
+        },
+        {
+          "en": "Submit age proof, BPL proof, Aadhaar, and bank/post office passbook.",
+          "hi": "आयु प्रमाण, BPL प्रमाण, आधार और बैंक/डाकघर पासबुक जमा करें।",
+          "mr": "वयाचा पुरावा, BPL पुरावा, आधार आणि बँक/पोस्ट पासबुक सादर करा."
+        },
+        {
+          "en": "Apply via local Social Welfare office, UMANG, or NSAP channel.",
+          "hi": "समाज कल्याण कार्यालय, UMANG या NSAP से आवेदन करें।",
+          "mr": "समाज कल्याण कार्यालय, UMANG किंवा NSAP मधून अर्ज करा."
+        }
       ],
       "official_application_url": "https://www.myscheme.gov.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://www.umang.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "On 14 October 2026 the Cabinet approved continuing and renaming this pension (reported new name: Pradhan Mantri Vridhavastha Pension Yojana). Confirm the current name and process with the local Social Welfare office."
       },
       "effective_date": null,
       "effective_date_note": "Central baseline amounts cited; verify state-specific top-up and revised guidelines locally.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
       "deadline_note": "Rolling applications through local offices.",
       "rules": [
         {
           "id": "ignoaps_cat",
           "type": "category_any",
-          "values": ["senior_citizens"],
+          "values": [
+            "senior_citizens"
+          ],
           "mandatory": true,
-          "label": "Senior Citizens category"
+          "label": {
+            "en": "Senior Citizens category",
+            "hi": "वरिष्ठ नागरिक",
+            "mr": "ज्येष्ठ नागरिक"
+          }
         },
         {
           "id": "ignoaps_age",
           "type": "age_min",
           "value": 60,
           "mandatory": true,
-          "label": "Age 60 years or above"
+          "label": {
+            "en": "Age 60 years or above",
+            "hi": "आयु 60 वर्ष या अधिक",
+            "mr": "वय 60 वर्षे किंवा अधिक"
+          }
         },
         {
           "id": "ignoaps_bpl",
           "type": "bpl_status",
           "expected": true,
           "mandatory": true,
-          "label": "Belongs to a Below Poverty Line (BPL) household"
+          "label": {
+            "en": "Belongs to a Below Poverty Line (BPL) household",
+            "hi": "गरीबी रेखा से नीचे (BPL) का परिवार",
+            "mr": "दारिद्र्यरेषेखालील (BPL) कुटुंब"
+          }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "pension"
+      ],
+      "objective": {
+        "en": "Give older people in poor households a monthly pension.",
+        "mr": "गरीब कुटुंबांतील ज्येष्ठांना मासिक पेन्शन देणे.",
+        "hi": "गरीब परिवारों के बुज़ुर्गों को मासिक पेंशन देना।"
+      }
     },
     {
       "id": "ab-pmjay-vay-vandana",
@@ -861,29 +1418,47 @@
       "department": "National Health Authority (NHA)",
       "jurisdiction": "Central (All India — empanelled hospitals)",
       "level": "central",
-      "citizen_categories": ["senior_citizens"],
+      "citizen_categories": [
+        "senior_citizens"
+      ],
       "target_occupations": [],
       "benefits": {
         "en": "Cashless hospitalization cover up to Rs. 5 lakh/year for all senior citizens aged 70+ regardless of income, covering pre-existing conditions from day one.",
         "mr": "उत्पन्नाची अट नसताना ७०+ ज्येष्ठ नागरिकांसाठी वर्षाला Rs. 5 लाखांपर्यंत कॅशलेस रुग्णालय उपचार.",
         "hi": "बिना किसी आय सीमा के 70+ वरिष्ठ नागरिकों को प्रति वर्ष Rs. 5 लाख तक कैशलेस अस्पताल उपचार।"
       },
-      "required_documents": ["identity_proof", "age_or_birth_certificate"],
+      "required_documents": [
+        "identity_proof",
+        "age_or_birth_certificate"
+      ],
       "document_notes": "Aadhaar e-KYC verifies age (70+). Aadhaar-linked mobile number needed for OTP.",
       "application_steps": [
-        "Visit beneficiary.nha.gov.in, the Ayushman App, or a CSC / empanelled hospital Ayushman Mitra desk.",
-        "Complete Aadhaar e-KYC (OTP or biometric).",
-        "Confirm choice if already covered by CGHS/ECHS/CAPF and download card."
+        {
+          "en": "Visit beneficiary.nha.gov.in, the Ayushman App, or a CSC / empanelled hospital Ayushman Mitra desk.",
+          "hi": "beneficiary.nha.gov.in, आयुष्मान ऐप, CSC या सूचीबद्ध अस्पताल पर जाएँ।",
+          "mr": "beneficiary.nha.gov.in, आयुष्मान ॲप, CSC किंवा सूचीबद्ध रुग्णालयात जा."
+        },
+        {
+          "en": "Complete Aadhaar e-KYC (OTP or biometric).",
+          "hi": "OTP या बायोमेट्रिक से आधार e-KYC पूरा करें।",
+          "mr": "OTP किंवा बायोमेट्रिकने आधार e-KYC पूर्ण करा."
+        },
+        {
+          "en": "Confirm choice if already covered by CGHS/ECHS/CAPF and download card.",
+          "hi": "CGHS/ECHS/CAPF है तो अपना विकल्प चुनें और कार्ड डाउनलोड करें।",
+          "mr": "CGHS/ECHS/CAPF असेल तर तुमचा पर्याय निवडा आणि कार्ड डाउनलोड करा."
+        }
       ],
       "official_application_url": "https://beneficiary.nha.gov.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://beneficiary.nha.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "helpline": "14555"
       },
       "effective_date": null,
       "effective_date_note": "Verify state adoption status and official launch circular on beneficiary.nha.gov.in.",
-      "last_verified_date": "2026-12-28",
+      "last_verified_date": "2026-12-29",
       "verification_status": "reference_verified",
       "deadline_note": "Rolling enrolment.",
       "rules": [
@@ -892,7 +1467,11 @@
           "type": "age_min",
           "value": 70,
           "mandatory": true,
-          "label": "Age 70 years or above (universal, no income limit)"
+          "label": {
+            "en": "Age 70 years or above (universal, no income limit)",
+            "hi": "आयु 70 वर्ष या अधिक (आय की कोई सीमा नहीं)",
+            "mr": "वय 70 वर्षे किंवा अधिक (उत्पन्नाची मर्यादा नाही)"
+          }
         },
         {
           "id": "vv_overlap",
@@ -900,14 +1479,27 @@
           "key": "keeps_existing_cghs_echs_capf",
           "expected": false,
           "mandatory": true,
-          "label": "Not keeping simultaneous CGHS/ECHS/CAPF coverage (must opt for one)",
+          "label": {
+            "en": "Not keeping simultaneous CGHS/ECHS/CAPF coverage (must opt for one)",
+            "hi": "साथ में CGHS/ECHS/CAPF कवर नहीं रखना (एक चुनना होगा)",
+            "mr": "एकाच वेळी CGHS/ECHS/CAPF संरक्षण नाही (एक निवडावे लागेल)"
+          },
           "question": {
             "en": "Are you currently covered under CGHS, ECHS, or Ayushman CAPF and planning to keep that instead of switching to PM-JAY?",
             "mr": "तुम्ही सध्या CGHS, ECHS किंवा CAPF अंतर्गत आहात आणि तेच सुरू ठेवणार आहात का?",
             "hi": "क्या आप वर्तमान में CGHS, ECHS या CAPF से आच्छादित हैं और उसी को जारी रखना चाहते हैं?"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "health"
+      ],
+      "objective": {
+        "en": "Give people aged 70 and above free hospital treatment cover.",
+        "mr": "70 वर्षे व त्यावरील व्यक्तींना मोफत रुग्णालय उपचाराचे संरक्षण देणे.",
+        "hi": "70 वर्ष और उससे अधिक आयु वालों को मुफ़्त अस्पताल इलाज का कवर देना।"
+      }
     },
     {
       "id": "igndps",
@@ -921,52 +1513,87 @@
       "department": "National Social Assistance Programme (NSAP)",
       "jurisdiction": "Central (with State/UT top-ups)",
       "level": "central",
-      "citizen_categories": ["persons_with_disabilities"],
+      "citizen_categories": [
+        "persons_with_disabilities"
+      ],
       "target_occupations": [],
       "benefits": {
         "en": "Central assistance pension of Rs. 300/month (ages 18–79) or Rs. 500/month (age 80+), plus state top-ups where applicable.",
         "mr": "केंद्राचे पेन्शन: वय १८–७९ साठी Rs. 300/महिना आणि ८०+ साठी Rs. 500/महिना (राज्य हिस्सा वेगळा असू शकतो).",
         "hi": "केंद्रीय पेंशन: आयु 18–79 हेतु Rs. 300/माह और 80+ हेतु Rs. 500/माह (लागू होने पर राज्य टॉप-अप सहित)।"
       },
-      "required_documents": ["disability_certificate", "identity_proof", "age_or_birth_certificate", "ration_card", "bank_passbook"],
+      "required_documents": [
+        "disability_certificate",
+        "identity_proof",
+        "age_or_birth_certificate",
+        "ration_card",
+        "bank_passbook"
+      ],
       "document_notes": "Requires BPL proof and medical disability certificate certifying 80%+ severe/multiple disability.",
       "application_steps": [
-        "Confirm UDID/Disability Certificate certifies 80% or higher disability.",
-        "Prepare BPL certificate, Aadhaar, age proof, and bank passbook.",
-        "Apply via UMANG, NSAP portal, or district social welfare office."
+        {
+          "en": "Confirm UDID/Disability Certificate certifies 80% or higher disability.",
+          "hi": "जाँचें कि UDID/दिव्यांगता प्रमाणपत्र में 80% या अधिक दिव्यांगता दर्ज है।",
+          "mr": "UDID/दिव्यांगत्व प्रमाणपत्रात 80% किंवा अधिक दिव्यांगत्व आहे का ते तपासा."
+        },
+        {
+          "en": "Prepare BPL certificate, Aadhaar, age proof, and bank passbook.",
+          "hi": "BPL प्रमाणपत्र, आधार, आयु प्रमाण और बैंक पासबुक तैयार रखें।",
+          "mr": "BPL प्रमाणपत्र, आधार, वयाचा पुरावा आणि बँक पासबुक तयार ठेवा."
+        },
+        {
+          "en": "Apply via UMANG, NSAP portal, or district social welfare office.",
+          "hi": "UMANG, NSAP पोर्टल या ज़िला समाज कल्याण कार्यालय से आवेदन करें।",
+          "mr": "UMANG, NSAP पोर्टल किंवा जिल्हा समाज कल्याण कार्यालयातून अर्ज करा."
+        }
       ],
       "official_application_url": "https://www.umang.gov.in/",
       "source": {
         "primary_reference": "https://www.myscheme.gov.in/",
         "official_portal": "https://www.umang.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "On 14 October 2026 the Cabinet approved continuing and renaming this pension (reported new name: Pradhan Mantri Divyangjan Pension Yojana). Reports say the disability requirement falls from 80% to 40%, the minimum age is removed and the amount rises. We could not confirm the new rules are in force, so this check still uses the old ones. If you have 40% or more disability, ask the local Social Welfare office."
       },
       "effective_date": null,
       "effective_date_note": "Verify state-specific top-up and dwarfism inclusion rules on myScheme / local social welfare office.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
       "deadline_note": "Rolling applications.",
       "rules": [
         {
           "id": "igndps_cat",
           "type": "category_any",
-          "values": ["persons_with_disabilities"],
+          "values": [
+            "persons_with_disabilities"
+          ],
           "mandatory": true,
-          "label": "Persons with Disabilities category"
+          "label": {
+            "en": "Persons with Disabilities category",
+            "hi": "दिव्यांगजन",
+            "mr": "दिव्यांग व्यक्ती"
+          }
         },
         {
           "id": "igndps_age",
           "type": "age_min",
           "value": 18,
           "mandatory": true,
-          "label": "Age 18 years or above"
+          "label": {
+            "en": "Age 18 years or above",
+            "hi": "आयु 18 वर्ष या अधिक",
+            "mr": "वय 18 वर्षे किंवा अधिक"
+          }
         },
         {
           "id": "igndps_bpl",
           "type": "bpl_status",
           "expected": true,
           "mandatory": true,
-          "label": "Below Poverty Line (BPL) household"
+          "label": {
+            "en": "Below Poverty Line (BPL) household",
+            "hi": "गरीबी रेखा से नीचे (BPL) का परिवार",
+            "mr": "दारिद्र्यरेषेखालील (BPL) कुटुंब"
+          }
         },
         {
           "id": "igndps_pct",
@@ -974,14 +1601,28 @@
           "key": "disability_percentage",
           "min": 80,
           "mandatory": true,
-          "label": "Severe/multiple disability percentage 80% or more",
+          "label": {
+            "en": "Severe/multiple disability percentage 80% or more",
+            "hi": "गंभीर/बहु दिव्यांगता 80% या अधिक",
+            "mr": "गंभीर/बहु दिव्यांगत्व 80% किंवा अधिक"
+          },
           "question": {
             "en": "What is the certified disability percentage recorded on the Disability Certificate / UDID Card? (0–100)",
             "mr": "दिव्यांग प्रमाणपत्र / UDID कार्डावरील प्रमाणित दिव्यांगत्वाची टक्केवारी किती आहे? (०–१००)",
             "hi": "दिव्यांग प्रमाण पत्र / UDID कार्ड में दर्ज प्रमाणित दिव्यांगता प्रतिशत कितना है? (0–100)"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "pension",
+        "disability"
+      ],
+      "objective": {
+        "en": "Give people with severe disabilities in poor households a pension.",
+        "mr": "गरीब कुटुंबांतील तीव्र दिव्यांग व्यक्तींना पेन्शन देणे.",
+        "hi": "गरीब परिवारों के गंभीर दिव्यांग व्यक्तियों को पेंशन देना।"
+      }
     },
     {
       "id": "adip",
@@ -995,45 +1636,77 @@
       "department": "Department of Empowerment of Persons with Disabilities (DEPwD)",
       "jurisdiction": "Central (All India)",
       "level": "central",
-      "citizen_categories": ["persons_with_disabilities", "children_adolescents", "senior_citizens"],
+      "citizen_categories": [
+        "persons_with_disabilities",
+        "children_adolescents",
+        "senior_citizens"
+      ],
       "target_occupations": [],
       "benefits": {
         "en": "100% subsidy for monthly income up to Rs. 22,500 (Rs. 2,70,000/yr) or 50% subsidy for Rs. 22,501–30,000/month (up to Rs. 3,60,000/yr) on standard aids (up to Rs. 15,000), high-end prostheses (up to Rs. 30,000), and motorized tricycles (up to Rs. 50,000 for 80%+ & age 16+).",
         "mr": "उत्पन्नानुसार १००% किंवा ५०% अनुदानावर श्रवणयंत्र, कृत्रिम अवयव, व्हीलचेअर व इतर सहाय्यक साधने.",
         "hi": "आय के अनुसार 100% या 50% सब्सिडी पर श्रवण यंत्र, कृत्रिम अंग, व्हीलचेयर व अन्य सहायक उपकरण।"
       },
-      "required_documents": ["disability_certificate", "identity_proof", "income_certificate", "address_proof"],
+      "required_documents": [
+        "disability_certificate",
+        "identity_proof",
+        "income_certificate",
+        "address_proof"
+      ],
       "document_notes": "UDID Card / enrolment showing >= 40% benchmark disability required.",
       "application_steps": [
-        "Keep UDID card (40%+ disability), Aadhaar, and income proof ready.",
-        "Apply via ARJUN portal (adip.depwd.gov.in) or district ALIMCO/DDRC camp.",
-        "Complete device assessment with the implementing agency."
+        {
+          "en": "Keep UDID card (40%+ disability), Aadhaar, and income proof ready.",
+          "hi": "UDID कार्ड (40% या अधिक), आधार और आय प्रमाण तैयार रखें।",
+          "mr": "UDID कार्ड (40% किंवा अधिक), आधार आणि उत्पन्नाचा पुरावा तयार ठेवा."
+        },
+        {
+          "en": "Apply via ARJUN portal (adip.depwd.gov.in) or district ALIMCO/DDRC camp.",
+          "hi": "ARJUN पोर्टल (adip.depwd.gov.in) या ज़िला ALIMCO/DDRC शिविर में आवेदन करें।",
+          "mr": "ARJUN पोर्टल (adip.depwd.gov.in) किंवा जिल्हा ALIMCO/DDRC शिबिरात अर्ज करा."
+        },
+        {
+          "en": "Complete device assessment with the implementing agency.",
+          "hi": "संबंधित संस्था से उपकरण की जाँच पूरी कराएँ।",
+          "mr": "संबंधित संस्थेकडून उपकरणाचे मूल्यमापन पूर्ण करून घ्या."
+        }
       ],
       "official_application_url": "https://adip.depwd.gov.in/",
       "source": {
-        "primary_reference": "https://www.myscheme.gov.in/",
+        "primary_reference": "https://myscheme.gov.in/schemes/sadppfaa",
         "official_portal": "https://adip.depwd.gov.in/",
-        "verification_method": "public_web_reference_review"
+        "verification_method": "public_web_reference_review",
+        "note": "The Rs. 15,000 limit for standard aids could not be read in an official text. Confirm on the ADIP portal."
       },
       "effective_date": null,
       "effective_date_note": "Verify latest device cost ceiling revisions on adip.depwd.gov.in.",
-      "last_verified_date": "2026-12-28",
-      "verification_status": "reference_verified",
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
       "deadline_note": "Rolling camp/portal applications.",
       "rules": [
         {
           "id": "adip_cat",
           "type": "category_any",
-          "values": ["persons_with_disabilities"],
+          "values": [
+            "persons_with_disabilities"
+          ],
           "mandatory": true,
-          "label": "Persons with Disabilities category"
+          "label": {
+            "en": "Persons with Disabilities category",
+            "hi": "दिव्यांगजन",
+            "mr": "दिव्यांग व्यक्ती"
+          }
         },
         {
           "id": "adip_income",
           "type": "income_max",
           "value": 360000,
           "mandatory": true,
-          "label": "Monthly family income up to Rs. 30,000 (Rs. 3,60,000/year for 50% subsidy; Rs. 2,70,000/year for 100%)"
+          "label": {
+            "en": "Monthly family income up to Rs. 30,000 (Rs. 3,60,000/year for 50% subsidy; Rs. 2,70,000/year for 100%)",
+            "hi": "परिवार की मासिक आय 30,000 रुपये तक (50% सब्सिडी); 22,500 रुपये तक (100% सब्सिडी)",
+            "mr": "कुटुंबाचे मासिक उत्पन्न 30,000 रुपयांपर्यंत (50% अनुदान); 22,500 रुपयांपर्यंत (100% अनुदान)"
+          }
         },
         {
           "id": "adip_pct",
@@ -1041,14 +1714,1701 @@
           "key": "disability_percentage",
           "min": 40,
           "mandatory": true,
-          "label": "Benchmark disability percentage 40% or more",
+          "label": {
+            "en": "Benchmark disability percentage 40% or more",
+            "hi": "दिव्यांगता 40% या अधिक",
+            "mr": "दिव्यांगत्व 40% किंवा अधिक"
+          },
           "question": {
             "en": "What is the certified disability percentage recorded on the Disability Certificate / UDID Card? (0–100)",
             "mr": "दिव्यांग प्रमाणपत्र / UDID कार्डावरील प्रमाणित दिव्यांगत्वाची टक्केवारी किती आहे? (०–१००)",
             "hi": "दिव्यांग प्रमाण पत्र / UDID कार्ड में दर्ज प्रमाणित दिव्यांगता प्रतिशत कितना है? (0–100)"
           }
         }
-      ]
+      ],
+      "states": [],
+      "benefit_types": [
+        "disability"
+      ],
+      "objective": {
+        "en": "Help people with disabilities get aids and appliances.",
+        "mr": "दिव्यांग व्यक्तींना सहाय्यक साधने मिळवून देणे.",
+        "hi": "दिव्यांग व्यक्तियों को सहायक उपकरण दिलाना।"
+      }
+    },
+    {
+      "id": "mh-ladki-bahin",
+      "short_name": "Majhi Ladki Bahin",
+      "name": {
+        "en": "Mukhyamantri Majhi Ladki Bahin Yojana",
+        "mr": "मुख्यमंत्री माझी लाडकी बहीण योजना",
+        "hi": "मुख्यमंत्री माझी लाडकी बहिण योजना"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "Women and Child Development Department",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "women"
+      ],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Rs. 1,500 a month paid directly to the woman's bank account.",
+        "mr": "महिलेच्या बँक खात्यात दरमहा थेट 1,500 रुपये.",
+        "hi": "महिला के बैंक खाते में हर महीने सीधे 1,500 रुपये।"
+      },
+      "required_documents": [
+        "identity_proof",
+        "domicile_certificate",
+        "income_certificate",
+        "ration_card",
+        "bank_passbook"
+      ],
+      "document_notes": "An income certificate is not needed with a yellow or orange ration card. Without a domicile certificate, a 15-year-old ration card or voter card, a birth certificate or a school leaving certificate is accepted. A signed undertaking and a photo are also needed.",
+      "application_steps": [
+        {
+          "en": "Check on the official website whether new registrations are open.",
+          "mr": "नवीन नोंदणी सुरू आहे का ते अधिकृत संकेतस्थळावर पाहा.",
+          "hi": "आधिकारिक वेबसाइट पर देखें कि नए पंजीकरण खुले हैं या नहीं।"
+        },
+        {
+          "en": "If you cannot apply online, ask an Anganwadi worker, Setu centre or Aaple Sarkar centre for help. There is no fee.",
+          "mr": "ऑनलाइन अर्ज करता येत नसेल तर अंगणवाडी सेविका, सेतू केंद्र किंवा आपले सरकार केंद्राची मदत घ्या. शुल्क नाही.",
+          "hi": "ऑनलाइन आवेदन न कर सकें तो आंगनवाड़ी सेविका, सेतु केंद्र या आपले सरकार केंद्र से मदद लें। कोई शुल्क नहीं है।"
+        },
+        {
+          "en": "Complete the e-KYC on the official website when asked.",
+          "mr": "सांगितल्यावर अधिकृत संकेतस्थळावर e-KYC पूर्ण करा.",
+          "hi": "कहे जाने पर आधिकारिक वेबसाइट पर e-KYC पूरा करें।"
+        }
+      ],
+      "official_application_url": "https://ladakibahin.maharashtra.gov.in/",
+      "source": {
+        "primary_reference": "https://pune.gov.in/en/scheme/mukhyamantri-majhi-ladki-bahin-yojana/",
+        "official_portal": "https://ladakibahin.maharashtra.gov.in/",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://pune.gov.in/en/scheme/mukhyamantri-majhi-ladki-bahin-yojana/",
+          "https://ladakibahin.maharashtra.gov.in/required_documents"
+        ],
+        "note": "We could not confirm that new registrations are open. The government also has other exclusions and an e-KYC step. Confirm on the official website."
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
+      "deadline_note": "Confirm on the official website whether the scheme takes new registrations.",
+      "rules": [
+        {
+          "id": "mlb_cat",
+          "type": "category_any",
+          "values": [
+            "women"
+          ],
+          "label": {
+            "en": "Applicant is a woman",
+            "mr": "अर्जदार महिला आहे",
+            "hi": "आवेदक महिला हैं"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "mlb_age",
+          "type": "age_range",
+          "min": 21,
+          "max": 65,
+          "label": {
+            "en": "Age 21 to 65 years",
+            "mr": "वय 21 ते 65 वर्षे",
+            "hi": "आयु 21 से 65 वर्ष"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "mlb_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "mlb_income",
+          "type": "income_max",
+          "value": 250000,
+          "label": {
+            "en": "Family annual income up to Rs. 2,50,000",
+            "mr": "कुटुंबाचे वार्षिक उत्पन्न 2,50,000 रुपयांपर्यंत",
+            "hi": "परिवार की सालाना आय 2,50,000 रुपये तक"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "mlb_has_own_aadhaar_linked_bank_account",
+          "type": "supplemental_bool",
+          "key": "has_own_aadhaar_linked_bank_account",
+          "expected": true,
+          "evidence": [
+            "bank_passbook"
+          ],
+          "label": {
+            "en": "Has her own Aadhaar-linked bank account",
+            "mr": "स्वतःचे आधार-लिंक बँक खाते आहे",
+            "hi": "अपना आधार से जुड़ा बैंक खाता है"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Does the woman have her own bank account linked to Aadhaar?",
+            "mr": "महिलेचे स्वतःचे आधारशी जोडलेले बँक खाते आहे का?",
+            "hi": "क्या महिला का अपना आधार से जुड़ा बैंक खाता है?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "women_family",
+        "income_support"
+      ],
+      "objective": {
+        "en": "Support women's financial independence, health and nutrition.",
+        "mr": "महिलांचे आर्थिक स्वातंत्र्य, आरोग्य आणि पोषण यांना आधार देणे.",
+        "hi": "महिलाओं की आर्थिक आज़ादी, स्वास्थ्य और पोषण में सहायता करना।"
+      }
+    },
+    {
+      "id": "mh-ebc-fee",
+      "short_name": "Shahu Maharaj Fee Scholarship",
+      "name": {
+        "en": "Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Yojna (EBC)",
+        "mr": "राजर्षी छत्रपती शाहू महाराज शिक्षण शुल्क शिष्यवृत्ती योजना (EBC)",
+        "hi": "राजर्षि छत्रपति शाहू महाराज शिक्षण शुल्क छात्रवृत्ति योजना (EBC)"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "Higher and Technical Education Department (Directorate of Technical Education)",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "students_youth"
+      ],
+      "target_occupations": [
+        "student"
+      ],
+      "benefits": {
+        "en": "50% of tuition and exam fees for male students and 100% for female students in professional courses.",
+        "mr": "व्यावसायिक अभ्यासक्रमात विद्यार्थ्यांना शिक्षण व परीक्षा शुल्काच्या 50% आणि विद्यार्थिनींना 100%.",
+        "hi": "पेशेवर कोर्स में छात्रों को शिक्षण और परीक्षा शुल्क का 50% और छात्राओं को 100%।"
+      },
+      "required_documents": [
+        "identity_proof",
+        "education_certificate",
+        "domicile_certificate",
+        "income_certificate",
+        "bank_passbook"
+      ],
+      "document_notes": "Also keep your CAP admission papers and the undertaking that no more than two children in the family receive the benefit.",
+      "application_steps": [
+        {
+          "en": "Register on the MahaDBT portal and complete your student profile.",
+          "mr": "MahaDBT पोर्टलवर नोंदणी करा आणि विद्यार्थी प्रोफाईल पूर्ण करा.",
+          "hi": "MahaDBT पोर्टल पर पंजीकरण करें और अपनी छात्र प्रोफ़ाइल पूरी करें।"
+        },
+        {
+          "en": "Choose “Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Yojna (EBC)”, fill in the course details and upload the documents.",
+          "mr": "“Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Yojna (EBC)” निवडा, अभ्यासक्रमाची माहिती भरा आणि कागदपत्रे अपलोड करा.",
+          "hi": "“Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti Yojna (EBC)” चुनें, कोर्स की जानकारी भरें और दस्तावेज़ अपलोड करें।"
+        },
+        {
+          "en": "Submit the application and note the application ID. Your institute and the department check it next.",
+          "mr": "अर्ज सादर करा आणि अर्ज क्रमांक लिहून ठेवा. त्यानंतर तुमची संस्था आणि विभाग पडताळणी करतात.",
+          "hi": "आवेदन जमा करें और आवेदन आईडी लिख लें। इसके बाद आपका संस्थान और विभाग जाँच करेंगे।"
+        },
+        {
+          "en": "Use the portal's tracking page to follow the status.",
+          "mr": "स्थिती पाहण्यासाठी पोर्टलवरील ट्रॅकिंग पान वापरा.",
+          "hi": "स्थिति जानने के लिए पोर्टल के ट्रैकिंग पेज का उपयोग करें।"
+        }
+      ],
+      "official_application_url": "https://mahadbt.maharashtra.gov.in/",
+      "source": {
+        "primary_reference": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C",
+        "official_portal": "https://mahadbt.maharashtra.gov.in/",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C"
+        ],
+        "note": "These are the rules published for courses under the Directorate of Technical Education. Other departments run the same scheme for their own courses.",
+        "helpline": "022-49150800"
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "reference_verified",
+      "deadline_note": "Dates change each academic year. Check the MahaDBT portal for the current last date.",
+      "rules": [
+        {
+          "id": "ebc_occ",
+          "type": "occupation_any",
+          "values": [
+            "student"
+          ],
+          "evidence": [
+            "education_certificate"
+          ],
+          "label": {
+            "en": "Currently a student",
+            "mr": "सध्या विद्यार्थी आहे",
+            "hi": "अभी छात्र हैं"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "ebc_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "ebc_income",
+          "type": "income_max",
+          "value": 800000,
+          "label": {
+            "en": "Family annual income up to Rs. 8,00,000",
+            "mr": "कुटुंबाचे वार्षिक उत्पन्न 8,00,000 रुपयांपर्यंत",
+            "hi": "परिवार की सालाना आय 8,00,000 रुपये तक"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "ebc_admitted_through_cap_professional",
+          "type": "supplemental_bool",
+          "key": "admitted_through_cap_professional",
+          "expected": true,
+          "evidence": [
+            "education_certificate"
+          ],
+          "label": {
+            "en": "Admitted through CAP to a professional or technical course",
+            "mr": "CAP द्वारे व्यावसायिक किंवा तांत्रिक अभ्यासक्रमात प्रवेश",
+            "hi": "CAP से किसी पेशेवर या तकनीकी कोर्स में प्रवेश"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Did you get admission to a professional or technical course (diploma, degree or postgraduate) through the Centralised Admission Process (CAP)?",
+            "mr": "तुम्हाला केंद्रीभूत प्रवेश प्रक्रियेतून (CAP) व्यावसायिक किंवा तांत्रिक अभ्यासक्रमात (पदविका, पदवी किंवा पदव्युत्तर) प्रवेश मिळाला आहे का?",
+            "hi": "क्या आपको केंद्रीकृत प्रवेश प्रक्रिया (CAP) से किसी पेशेवर या तकनीकी कोर्स (डिप्लोमा, डिग्री या स्नातकोत्तर) में प्रवेश मिला है?"
+          }
+        },
+        {
+          "id": "ebc_studies_at_deemed_or_private_university",
+          "type": "supplemental_bool",
+          "key": "studies_at_deemed_or_private_university",
+          "expected": false,
+          "label": {
+            "en": "Not studying at a deemed or private university",
+            "mr": "अभिमत किंवा खासगी विद्यापीठात शिकत नाही",
+            "hi": "डीम्ड या निजी विश्वविद्यालय में नहीं पढ़ रहे"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Is your institute a deemed university or a private university?",
+            "mr": "तुमची संस्था अभिमत विद्यापीठ किंवा खासगी विद्यापीठ आहे का?",
+            "hi": "क्या आपका संस्थान डीम्ड विश्वविद्यालय या निजी विश्वविद्यालय है?"
+          }
+        },
+        {
+          "id": "ebc_belongs_to_ebc_or_ews",
+          "type": "supplemental_bool",
+          "key": "belongs_to_ebc_or_ews",
+          "expected": true,
+          "evidence": [
+            "income_certificate"
+          ],
+          "label": {
+            "en": "Belongs to the EBC or EWS group",
+            "mr": "EBC किंवा EWS गटातील आहे",
+            "hi": "EBC या EWS वर्ग से हैं"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Do you belong to the Economically Backward Class (EBC) or Economically Weaker Section (EWS)?",
+            "mr": "तुम्ही आर्थिकदृष्ट्या मागास वर्ग (EBC) किंवा आर्थिकदृष्ट्या दुर्बल घटक (EWS) मध्ये मोडता का?",
+            "hi": "क्या आप आर्थिक रूप से पिछड़े वर्ग (EBC) या आर्थिक रूप से कमज़ोर वर्ग (EWS) से हैं?"
+          }
+        },
+        {
+          "id": "ebc_receives_other_scholarship",
+          "type": "supplemental_bool",
+          "key": "receives_other_scholarship",
+          "expected": false,
+          "label": {
+            "en": "Not receiving another scholarship or stipend",
+            "mr": "दुसरी शिष्यवृत्ती किंवा विद्यावेतन मिळत नाही",
+            "hi": "कोई दूसरी छात्रवृत्ति या वज़ीफ़ा नहीं मिल रहा"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Do you already receive another scholarship or stipend?",
+            "mr": "तुम्हाला आधीच दुसरी शिष्यवृत्ती किंवा विद्यावेतन मिळते का?",
+            "hi": "क्या आपको पहले से कोई दूसरी छात्रवृत्ति या वज़ीफ़ा मिल रहा है?"
+          }
+        },
+        {
+          "id": "ebc_within_two_children_scholarship_limit",
+          "type": "supplemental_bool",
+          "key": "within_two_children_scholarship_limit",
+          "expected": true,
+          "label": {
+            "en": "No more than two children of the family receive this benefit",
+            "mr": "कुटुंबातील दोनपेक्षा जास्त मुले हा लाभ घेत नाहीत",
+            "hi": "परिवार के दो से ज़्यादा बच्चे यह लाभ नहीं ले रहे"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Counting you, will at most two children in your family receive this benefit this year?",
+            "mr": "तुम्हाला धरून, यंदा तुमच्या कुटुंबातील जास्तीत जास्त दोन मुलेच हा लाभ घेतील का?",
+            "hi": "आपको मिलाकर, क्या इस साल आपके परिवार के अधिकतम दो बच्चे ही यह लाभ लेंगे?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "education"
+      ],
+      "objective": {
+        "en": "Help economically weaker students pay fees for professional and technical courses.",
+        "mr": "आर्थिकदृष्ट्या दुर्बल विद्यार्थ्यांना व्यावसायिक आणि तांत्रिक अभ्यासक्रमांच्या शुल्कात मदत करणे.",
+        "hi": "आर्थिक रूप से कमज़ोर छात्रों को पेशेवर और तकनीकी कोर्स की फ़ीस में मदद करना।"
+      }
+    },
+    {
+      "id": "mh-pdm-hostel",
+      "short_name": "Panjabrao Deshmukh Hostel",
+      "name": {
+        "en": "Dr. Panjabrao Deshmukh Vasatigruh Nirvah Bhatta Yojna",
+        "mr": "डॉ. पंजाबराव देशमुख वसतिगृह निर्वाह भत्ता योजना",
+        "hi": "डॉ. पंजाबराव देशमुख छात्रावास निर्वाह भत्ता योजना"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "Higher and Technical Education Department (Directorate of Technical Education)",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "students_youth"
+      ],
+      "target_occupations": [
+        "student"
+      ],
+      "benefits": {
+        "en": "Rs. 38,000 to Rs. 60,000 in total for food, stay and living costs, depending on the city or taluka.",
+        "mr": "शहर किंवा तालुक्यानुसार जेवण, निवास आणि निर्वाहासाठी एकूण 38,000 ते 60,000 रुपये.",
+        "hi": "शहर या तालुके के अनुसार खाने, रहने और निर्वाह के लिए कुल 38,000 से 60,000 रुपये।"
+      },
+      "required_documents": [
+        "identity_proof",
+        "education_certificate",
+        "domicile_certificate",
+        "income_certificate",
+        "worker_registration",
+        "bank_passbook"
+      ],
+      "document_notes": "Give a registered labourer certificate or a marginal land holder (Alpabhudharak) certificate. If you have neither, a family income certificate is needed. Also keep hostel papers (or the owner's agreement for private accommodation) and CAP papers.",
+      "application_steps": [
+        {
+          "en": "Register on the MahaDBT portal and complete your student profile.",
+          "mr": "MahaDBT पोर्टलवर नोंदणी करा आणि विद्यार्थी प्रोफाईल पूर्ण करा.",
+          "hi": "MahaDBT पोर्टल पर पंजीकरण करें और अपनी छात्र प्रोफ़ाइल पूरी करें।"
+        },
+        {
+          "en": "Choose “Dr Panjabrao Deshmukh Vastigruh Nirvah Bhatta Yojna (DTE)”, fill in the course details and upload the documents.",
+          "mr": "“Dr Panjabrao Deshmukh Vastigruh Nirvah Bhatta Yojna (DTE)” निवडा, अभ्यासक्रमाची माहिती भरा आणि कागदपत्रे अपलोड करा.",
+          "hi": "“Dr Panjabrao Deshmukh Vastigruh Nirvah Bhatta Yojna (DTE)” चुनें, कोर्स की जानकारी भरें और दस्तावेज़ अपलोड करें।"
+        },
+        {
+          "en": "Submit the application and note the application ID. Your institute and the department check it next.",
+          "mr": "अर्ज सादर करा आणि अर्ज क्रमांक लिहून ठेवा. त्यानंतर तुमची संस्था आणि विभाग पडताळणी करतात.",
+          "hi": "आवेदन जमा करें और आवेदन आईडी लिख लें। इसके बाद आपका संस्थान और विभाग जाँच करेंगे।"
+        },
+        {
+          "en": "Use the portal's tracking page to follow the status.",
+          "mr": "स्थिती पाहण्यासाठी पोर्टलवरील ट्रॅकिंग पान वापरा.",
+          "hi": "स्थिति जानने के लिए पोर्टल के ट्रैकिंग पेज का उपयोग करें।"
+        }
+      ],
+      "official_application_url": "https://mahadbt.maharashtra.gov.in/",
+      "source": {
+        "primary_reference": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A3D30C2CB15631E4E31F4E2AFF5E4258B33E89887D583052E",
+        "official_portal": "https://mahadbt.maharashtra.gov.in/",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A3D30C2CB15631E4E31F4E2AFF5E4258B33E89887D583052E"
+        ],
+        "note": "These are the rules published for courses under the Directorate of Technical Education. Other departments run the same scheme for their own courses.",
+        "helpline": "022-49150800"
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "reference_verified",
+      "deadline_note": "Dates change each academic year. Check the MahaDBT portal for the current last date.",
+      "rules": [
+        {
+          "id": "pdm_occ",
+          "type": "occupation_any",
+          "values": [
+            "student"
+          ],
+          "evidence": [
+            "education_certificate"
+          ],
+          "label": {
+            "en": "Currently a student",
+            "mr": "सध्या विद्यार्थी आहे",
+            "hi": "अभी छात्र हैं"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "pdm_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "pdm_income",
+          "type": "income_max",
+          "value": 800000,
+          "label": {
+            "en": "Family annual income up to Rs. 8,00,000",
+            "mr": "कुटुंबाचे वार्षिक उत्पन्न 8,00,000 रुपयांपर्यंत",
+            "hi": "परिवार की सालाना आय 8,00,000 रुपये तक"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "pdm_admitted_through_cap_professional",
+          "type": "supplemental_bool",
+          "key": "admitted_through_cap_professional",
+          "expected": true,
+          "evidence": [
+            "education_certificate"
+          ],
+          "label": {
+            "en": "Admitted through CAP to a professional or technical course",
+            "mr": "CAP द्वारे व्यावसायिक किंवा तांत्रिक अभ्यासक्रमात प्रवेश",
+            "hi": "CAP से किसी पेशेवर या तकनीकी कोर्स में प्रवेश"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Did you get admission to a professional or technical course (diploma, degree or postgraduate) through the Centralised Admission Process (CAP)?",
+            "mr": "तुम्हाला केंद्रीभूत प्रवेश प्रक्रियेतून (CAP) व्यावसायिक किंवा तांत्रिक अभ्यासक्रमात (पदविका, पदवी किंवा पदव्युत्तर) प्रवेश मिळाला आहे का?",
+            "hi": "क्या आपको केंद्रीकृत प्रवेश प्रक्रिया (CAP) से किसी पेशेवर या तकनीकी कोर्स (डिप्लोमा, डिग्री या स्नातकोत्तर) में प्रवेश मिला है?"
+          }
+        },
+        {
+          "id": "pdm_studies_at_deemed_or_private_university",
+          "type": "supplemental_bool",
+          "key": "studies_at_deemed_or_private_university",
+          "expected": false,
+          "label": {
+            "en": "Not studying at a deemed or private university",
+            "mr": "अभिमत किंवा खासगी विद्यापीठात शिकत नाही",
+            "hi": "डीम्ड या निजी विश्वविद्यालय में नहीं पढ़ रहे"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Is your institute a deemed university or a private university?",
+            "mr": "तुमची संस्था अभिमत विद्यापीठ किंवा खासगी विद्यापीठ आहे का?",
+            "hi": "क्या आपका संस्थान डीम्ड विश्वविद्यालय या निजी विश्वविद्यालय है?"
+          }
+        },
+        {
+          "id": "pdm_lives_in_hostel_or_paying_guest",
+          "type": "supplemental_bool",
+          "key": "lives_in_hostel_or_paying_guest",
+          "expected": true,
+          "label": {
+            "en": "Stays in a hostel or paid accommodation",
+            "mr": "वसतिगृहात किंवा भाड्याच्या निवासात राहतो",
+            "hi": "छात्रावास या किराए के आवास में रहते हैं"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Do you stay in a hostel, as a paying guest or in other paid accommodation for your studies?",
+            "mr": "तुम्ही शिक्षणासाठी वसतिगृह, पेइंग गेस्ट किंवा इतर भाड्याच्या निवासात राहता का?",
+            "hi": "क्या आप पढ़ाई के लिए छात्रावास, पेइंग गेस्ट या किसी किराए के आवास में रहते हैं?"
+          }
+        },
+        {
+          "id": "pdm_admitted_under_general_or_sebc",
+          "type": "supplemental_bool",
+          "key": "admitted_under_general_or_sebc",
+          "expected": true,
+          "label": {
+            "en": "Admitted under the General or SEBC category",
+            "mr": "खुल्या किंवा SEBC प्रवर्गातून प्रवेश",
+            "hi": "सामान्य या SEBC वर्ग से प्रवेश"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Was your admission under the General or SEBC category?",
+            "mr": "तुमचा प्रवेश खुल्या (General) किंवा SEBC प्रवर्गातून झाला होता का?",
+            "hi": "क्या आपका प्रवेश सामान्य (General) या SEBC वर्ग से हुआ था?"
+          }
+        },
+        {
+          "id": "pdm_within_two_children_scholarship_limit",
+          "type": "supplemental_bool",
+          "key": "within_two_children_scholarship_limit",
+          "expected": true,
+          "label": {
+            "en": "No more than two children of the family receive this benefit",
+            "mr": "कुटुंबातील दोनपेक्षा जास्त मुले हा लाभ घेत नाहीत",
+            "hi": "परिवार के दो से ज़्यादा बच्चे यह लाभ नहीं ले रहे"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Counting you, will at most two children in your family receive this benefit this year?",
+            "mr": "तुम्हाला धरून, यंदा तुमच्या कुटुंबातील जास्तीत जास्त दोन मुलेच हा लाभ घेतील का?",
+            "hi": "आपको मिलाकर, क्या इस साल आपके परिवार के अधिकतम दो बच्चे ही यह लाभ लेंगे?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "education"
+      ],
+      "objective": {
+        "en": "Help students from farm and labour families pay for food and a place to stay.",
+        "mr": "शेतकरी आणि कामगार कुटुंबांतील विद्यार्थ्यांना जेवण आणि निवासाच्या खर्चात मदत करणे.",
+        "hi": "किसान और मज़दूर परिवारों के छात्रों को खाने और रहने के खर्च में मदद करना।"
+      }
+    },
+    {
+      "id": "mh-post-matric-sc",
+      "short_name": "Post-Matric SC",
+      "name": {
+        "en": "Government of India Post-Matric Scholarship (SC students, Maharashtra)",
+        "mr": "भारत सरकार मॅट्रिकोत्तर शिष्यवृत्ती (SC विद्यार्थी, महाराष्ट्र)",
+        "hi": "भारत सरकार पोस्ट-मैट्रिक छात्रवृत्ति (SC छात्र, महाराष्ट्र)"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "Social Justice and Special Assistance Department",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "students_youth"
+      ],
+      "target_occupations": [
+        "student"
+      ],
+      "benefits": {
+        "en": "Tuition and exam fees, plus a monthly allowance of Rs. 230 to Rs. 1,200 for up to 10 months, depending on the course and hostel stay.",
+        "mr": "शिक्षण व परीक्षा शुल्क, तसेच अभ्यासक्रम आणि वसतिगृहानुसार 10 महिन्यांपर्यंत दरमहा 230 ते 1,200 रुपये भत्ता.",
+        "hi": "शिक्षण और परीक्षा शुल्क, साथ में कोर्स और छात्रावास के अनुसार 10 महीने तक 230 से 1,200 रुपये मासिक भत्ता।"
+      },
+      "required_documents": [
+        "identity_proof",
+        "caste_certificate",
+        "income_certificate",
+        "education_certificate",
+        "domicile_certificate",
+        "bank_passbook"
+      ],
+      "document_notes": "The income certificate must come from the Tehsildar. A hostel certificate, gap declaration or husband's income certificate may be needed in some cases.",
+      "application_steps": [
+        {
+          "en": "Register on the MahaDBT portal and complete your student profile.",
+          "mr": "MahaDBT पोर्टलवर नोंदणी करा आणि विद्यार्थी प्रोफाईल पूर्ण करा.",
+          "hi": "MahaDBT पोर्टल पर पंजीकरण करें और अपनी छात्र प्रोफ़ाइल पूरी करें।"
+        },
+        {
+          "en": "Choose “Government of India Post-Matric Scholarship”, fill in the course details and upload the documents.",
+          "mr": "“Government of India Post-Matric Scholarship” निवडा, अभ्यासक्रमाची माहिती भरा आणि कागदपत्रे अपलोड करा.",
+          "hi": "“Government of India Post-Matric Scholarship” चुनें, कोर्स की जानकारी भरें और दस्तावेज़ अपलोड करें।"
+        },
+        {
+          "en": "Submit the application and note the application ID. Your institute and the department check it next.",
+          "mr": "अर्ज सादर करा आणि अर्ज क्रमांक लिहून ठेवा. त्यानंतर तुमची संस्था आणि विभाग पडताळणी करतात.",
+          "hi": "आवेदन जमा करें और आवेदन आईडी लिख लें। इसके बाद आपका संस्थान और विभाग जाँच करेंगे।"
+        },
+        {
+          "en": "Use the portal's tracking page to follow the status.",
+          "mr": "स्थिती पाहण्यासाठी पोर्टलवरील ट्रॅकिंग पान वापरा.",
+          "hi": "स्थिति जानने के लिए पोर्टल के ट्रैकिंग पेज का उपयोग करें।"
+        }
+      ],
+      "official_application_url": "https://mahadbt.maharashtra.gov.in/",
+      "source": {
+        "primary_reference": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B",
+        "official_portal": "https://mahadbt.maharashtra.gov.in/",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51ACE99921E698B1EE85995B38445F14746E1B0DD7E66FFF88B"
+        ],
+        "helpline": "022-49150800"
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "reference_verified",
+      "deadline_note": "Dates change each academic year. Check the MahaDBT portal for the current last date.",
+      "rules": [
+        {
+          "id": "psc_occ",
+          "type": "occupation_any",
+          "values": [
+            "student"
+          ],
+          "evidence": [
+            "education_certificate"
+          ],
+          "label": {
+            "en": "Currently a student",
+            "mr": "सध्या विद्यार्थी आहे",
+            "hi": "अभी छात्र हैं"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "psc_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "psc_income",
+          "type": "income_max",
+          "value": 250000,
+          "label": {
+            "en": "Family annual income up to Rs. 2,50,000",
+            "mr": "कुटुंबाचे वार्षिक उत्पन्न 2,50,000 रुपयांपर्यंत",
+            "hi": "परिवार की सालाना आय 2,50,000 रुपये तक"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "psc_studying_after_class_10",
+          "type": "supplemental_bool",
+          "key": "studying_after_class_10",
+          "expected": true,
+          "evidence": [
+            "education_certificate"
+          ],
+          "label": {
+            "en": "Passed Class 10 and studying in an approved course",
+            "mr": "इयत्ता 10 वी उत्तीर्ण आणि मान्यताप्राप्त अभ्यासक्रमात शिकत आहे",
+            "hi": "कक्षा 10 उत्तीर्ण और मान्यता प्राप्त कोर्स में पढ़ रहे हैं"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Have you passed Class 10 and are you now in Class 11 or a higher government-approved course?",
+            "mr": "तुम्ही इयत्ता 10 वी उत्तीर्ण होऊन आता 11 वी किंवा त्यापुढील शासनमान्य अभ्यासक्रमात आहात का?",
+            "hi": "क्या आपने कक्षा 10 पास कर ली है और अब कक्षा 11 या उससे ऊपर के सरकारी मान्यता प्राप्त कोर्स में हैं?"
+          }
+        },
+        {
+          "id": "psc_has_sc_or_neo_buddhist_certificate",
+          "type": "supplemental_bool",
+          "key": "has_sc_or_neo_buddhist_certificate",
+          "expected": true,
+          "evidence": [
+            "caste_certificate"
+          ],
+          "label": {
+            "en": "Belongs to the Scheduled Caste or Neo-Buddhist group",
+            "mr": "अनुसूचित जाती किंवा नवबौद्ध गटातील आहे",
+            "hi": "अनुसूचित जाति या नवबौद्ध वर्ग से हैं"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "This scholarship is only for Scheduled Caste or Neo-Buddhist students. Can you show that certificate?",
+            "mr": "ही शिष्यवृत्ती फक्त अनुसूचित जाती किंवा नवबौद्ध विद्यार्थ्यांसाठी आहे. तुम्ही ते प्रमाणपत्र दाखवू शकता का?",
+            "hi": "यह छात्रवृत्ति केवल अनुसूचित जाति या नवबौद्ध छात्रों के लिए है। क्या आप वह प्रमाण पत्र दिखा सकते हैं?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "education"
+      ],
+      "objective": {
+        "en": "Help Scheduled Caste and Neo-Buddhist students continue after Class 10.",
+        "mr": "अनुसूचित जाती आणि नवबौद्ध विद्यार्थ्यांना इयत्ता 10 वी नंतर शिक्षण सुरू ठेवण्यास मदत करणे.",
+        "hi": "अनुसूचित जाति और नवबौद्ध छात्रों को कक्षा 10 के बाद पढ़ाई जारी रखने में मदद करना।"
+      }
+    },
+    {
+      "id": "mh-post-matric-obc",
+      "short_name": "Post-Matric OBC",
+      "name": {
+        "en": "Post Matric Scholarship to OBC Students (Maharashtra)",
+        "mr": "OBC विद्यार्थ्यांसाठी मॅट्रिकोत्तर शिष्यवृत्ती (महाराष्ट्र)",
+        "hi": "OBC छात्रों के लिए पोस्ट मैट्रिक छात्रवृत्ति (महाराष्ट्र)"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "VJNT, OBC and SBC Welfare Department",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "students_youth"
+      ],
+      "target_occupations": [
+        "student"
+      ],
+      "benefits": {
+        "en": "Tuition and exam fees (50% or 100%, by type of institute; 100% for girls) and a monthly allowance of Rs. 90 to Rs. 425.",
+        "mr": "शिक्षण व परीक्षा शुल्क (संस्थेच्या प्रकारानुसार 50% किंवा 100%; मुलींना 100%) आणि दरमहा 90 ते 425 रुपये भत्ता.",
+        "hi": "शिक्षण और परीक्षा शुल्क (संस्थान के प्रकार के अनुसार 50% या 100%; छात्राओं को 100%) और 90 से 425 रुपये मासिक भत्ता।"
+      },
+      "required_documents": [
+        "identity_proof",
+        "caste_certificate",
+        "income_certificate",
+        "education_certificate",
+        "domicile_certificate",
+        "bank_passbook"
+      ],
+      "document_notes": "Check the portal for the full document list, including whether a Non-Creamy Layer or caste validity certificate is needed for your course.",
+      "application_steps": [
+        {
+          "en": "Register on the MahaDBT portal and complete your student profile.",
+          "mr": "MahaDBT पोर्टलवर नोंदणी करा आणि विद्यार्थी प्रोफाईल पूर्ण करा.",
+          "hi": "MahaDBT पोर्टल पर पंजीकरण करें और अपनी छात्र प्रोफ़ाइल पूरी करें।"
+        },
+        {
+          "en": "Choose “Post Matric Scholarship to OBC Students”, fill in the course details and upload the documents.",
+          "mr": "“Post Matric Scholarship to OBC Students” निवडा, अभ्यासक्रमाची माहिती भरा आणि कागदपत्रे अपलोड करा.",
+          "hi": "“Post Matric Scholarship to OBC Students” चुनें, कोर्स की जानकारी भरें और दस्तावेज़ अपलोड करें।"
+        },
+        {
+          "en": "Submit the application and note the application ID. Your institute and the department check it next.",
+          "mr": "अर्ज सादर करा आणि अर्ज क्रमांक लिहून ठेवा. त्यानंतर तुमची संस्था आणि विभाग पडताळणी करतात.",
+          "hi": "आवेदन जमा करें और आवेदन आईडी लिख लें। इसके बाद आपका संस्थान और विभाग जाँच करेंगे।"
+        },
+        {
+          "en": "Use the portal's tracking page to follow the status.",
+          "mr": "स्थिती पाहण्यासाठी पोर्टलवरील ट्रॅकिंग पान वापरा.",
+          "hi": "स्थिति जानने के लिए पोर्टल के ट्रैकिंग पेज का उपयोग करें।"
+        }
+      ],
+      "official_application_url": "https://mahadbt.maharashtra.gov.in/",
+      "source": {
+        "primary_reference": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AB02E984835E89FEFDB316E301CE6A991F41C5D42B01A7D7E",
+        "official_portal": "https://mahadbt.maharashtra.gov.in/",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51AB02E984835E89FEFDB316E301CE6A991F41C5D42B01A7D7E"
+        ],
+        "note": "The MahaDBT page gives an income limit of Rs. 2.5 lakh, but older notices give Rs. 1 lakh or Rs. 1.5 lakh. For professional courses, admission must be through CAP. Confirm both on the portal.",
+        "helpline": "022-49150800"
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
+      "deadline_note": "Dates change each academic year. Check the MahaDBT portal for the current last date.",
+      "rules": [
+        {
+          "id": "pob_occ",
+          "type": "occupation_any",
+          "values": [
+            "student"
+          ],
+          "evidence": [
+            "education_certificate"
+          ],
+          "label": {
+            "en": "Currently a student",
+            "mr": "सध्या विद्यार्थी आहे",
+            "hi": "अभी छात्र हैं"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "pob_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "pob_income",
+          "type": "income_max",
+          "value": 250000,
+          "label": {
+            "en": "Family annual income up to Rs. 2,50,000",
+            "mr": "कुटुंबाचे वार्षिक उत्पन्न 2,50,000 रुपयांपर्यंत",
+            "hi": "परिवार की सालाना आय 2,50,000 रुपये तक"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "pob_studying_after_class_10",
+          "type": "supplemental_bool",
+          "key": "studying_after_class_10",
+          "expected": true,
+          "evidence": [
+            "education_certificate"
+          ],
+          "label": {
+            "en": "Passed Class 10 and studying in an approved course",
+            "mr": "इयत्ता 10 वी उत्तीर्ण आणि मान्यताप्राप्त अभ्यासक्रमात शिकत आहे",
+            "hi": "कक्षा 10 उत्तीर्ण और मान्यता प्राप्त कोर्स में पढ़ रहे हैं"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Have you passed Class 10 and are you now in Class 11 or a higher government-approved course?",
+            "mr": "तुम्ही इयत्ता 10 वी उत्तीर्ण होऊन आता 11 वी किंवा त्यापुढील शासनमान्य अभ्यासक्रमात आहात का?",
+            "hi": "क्या आपने कक्षा 10 पास कर ली है और अब कक्षा 11 या उससे ऊपर के सरकारी मान्यता प्राप्त कोर्स में हैं?"
+          }
+        },
+        {
+          "id": "pob_has_obc_certificate",
+          "type": "supplemental_bool",
+          "key": "has_obc_certificate",
+          "expected": true,
+          "evidence": [
+            "caste_certificate"
+          ],
+          "label": {
+            "en": "Belongs to the OBC group",
+            "mr": "OBC गटातील आहे",
+            "hi": "OBC वर्ग से हैं"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "This scholarship is only for OBC students. Can you show an OBC certificate?",
+            "mr": "ही शिष्यवृत्ती फक्त OBC विद्यार्थ्यांसाठी आहे. तुम्ही OBC प्रमाणपत्र दाखवू शकता का?",
+            "hi": "यह छात्रवृत्ति केवल OBC छात्रों के लिए है। क्या आप OBC प्रमाण पत्र दिखा सकते हैं?"
+          }
+        },
+        {
+          "id": "pob_receives_other_scholarship",
+          "type": "supplemental_bool",
+          "key": "receives_other_scholarship",
+          "expected": false,
+          "label": {
+            "en": "Not receiving another scholarship or stipend",
+            "mr": "दुसरी शिष्यवृत्ती किंवा विद्यावेतन मिळत नाही",
+            "hi": "कोई दूसरी छात्रवृत्ति या वज़ीफ़ा नहीं मिल रहा"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Do you already receive another scholarship or stipend?",
+            "mr": "तुम्हाला आधीच दुसरी शिष्यवृत्ती किंवा विद्यावेतन मिळते का?",
+            "hi": "क्या आपको पहले से कोई दूसरी छात्रवृत्ति या वज़ीफ़ा मिल रहा है?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "education"
+      ],
+      "objective": {
+        "en": "Help OBC students continue studying after Class 10.",
+        "mr": "OBC विद्यार्थ्यांना इयत्ता 10 वी नंतर शिक्षण सुरू ठेवण्यास मदत करणे.",
+        "hi": "OBC छात्रों को कक्षा 10 के बाद पढ़ाई जारी रखने में मदद करना।"
+      }
+    },
+    {
+      "id": "mh-sanjay-gandhi",
+      "short_name": "Sanjay Gandhi Niradhar",
+      "name": {
+        "en": "Sanjay Gandhi Niradhar Anudan Yojana",
+        "mr": "संजय गांधी निराधार अनुदान योजना",
+        "hi": "संजय गांधी निराधार अनुदान योजना"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "Social Justice and Special Assistance Department",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "women",
+        "persons_with_disabilities",
+        "unorganised_daily_wage_workers"
+      ],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Rs. 1,500 a month for each beneficiary.",
+        "mr": "प्रत्येक लाभार्थ्याला दरमहा 1,500 रुपये.",
+        "hi": "हर लाभार्थी को 1,500 रुपये प्रति माह।"
+      },
+      "required_documents": [
+        "identity_proof",
+        "age_or_birth_certificate",
+        "domicile_certificate",
+        "income_certificate",
+        "bank_passbook"
+      ],
+      "document_notes": "Depending on your situation, you may also need a disability or illness certificate from a government hospital, or a marriage certificate and the spouse's death certificate.",
+      "application_steps": [
+        {
+          "en": "Get the form from the Sanjay Gandhi Yojana branch at the Collector or Tehsildar office, or from the Talathi office.",
+          "mr": "जिल्हाधिकारी किंवा तहसीलदार कार्यालयातील संजय गांधी योजना शाखा किंवा तलाठी कार्यालयातून अर्ज घ्या.",
+          "hi": "कलेक्टर या तहसीलदार कार्यालय की संजय गांधी योजना शाखा या तलाठी कार्यालय से फ़ॉर्म लें।"
+        },
+        {
+          "en": "Fill it in, add a passport-size photo and attach self-attested copies of the documents.",
+          "mr": "अर्ज भरा, पासपोर्ट आकाराचा फोटो लावा आणि कागदपत्रांच्या स्वसाक्षांकित प्रती जोडा.",
+          "hi": "फ़ॉर्म भरें, पासपोर्ट आकार की फ़ोटो लगाएँ और दस्तावेज़ों की स्वयं सत्यापित प्रतियाँ जोड़ें।"
+        },
+        {
+          "en": "Submit it at that office, or online through a Setu, Maha E-Seva or Aaple Sarkar centre.",
+          "mr": "तो त्याच कार्यालयात, किंवा सेतू, महा ई-सेवा किंवा आपले सरकार केंद्रातून ऑनलाइन सादर करा.",
+          "hi": "इसे उसी कार्यालय में, या सेतु, महा ई-सेवा या आपले सरकार केंद्र से ऑनलाइन जमा करें।"
+        },
+        {
+          "en": "Take a receipt and keep it safe.",
+          "mr": "पोचपावती घ्या आणि जपून ठेवा.",
+          "hi": "रसीद लें और सँभालकर रखें।"
+        }
+      ],
+      "official_application_url": "https://sjsa.maharashtra.gov.in/",
+      "source": {
+        "primary_reference": "https://sjsa.maharashtra.gov.in/en/scheme/sanjay-gandhi-niradhar-anudan-yojana/",
+        "official_portal": "https://sjsa.maharashtra.gov.in/",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://sjsa.maharashtra.gov.in/en/scheme/sanjay-gandhi-niradhar-anudan-yojana/",
+          "https://amravati.gov.in/scheme/sanjay-gandhi-niradhar-yojana/"
+        ],
+        "guideline_url": "https://amravati.gov.in/scheme/sanjay-gandhi-niradhar-yojana/",
+        "note": "A district page gives a higher income limit of Rs. 50,000 for people with disabilities. Ask the Tehsildar office if that applies to you."
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
+      "deadline_note": null,
+      "rules": [
+        {
+          "id": "sgn_age",
+          "type": "age_range",
+          "min": 18,
+          "max": 65,
+          "label": {
+            "en": "Age 18 to 65 years",
+            "mr": "वय 18 ते 65 वर्षे",
+            "hi": "आयु 18 से 65 वर्ष"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "sgn_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "sgn_need",
+          "type": "any_of",
+          "rules": [
+            {
+              "id": "sgn_bpl",
+              "type": "bpl_status",
+              "expected": true
+            },
+            {
+              "id": "sgn_income",
+              "type": "income_max",
+              "value": 21000
+            }
+          ],
+          "label": {
+            "en": "On the BPL list, or family annual income up to Rs. 21,000",
+            "mr": "BPL यादीत नाव, किंवा कुटुंबाचे वार्षिक उत्पन्न 21,000 रुपयांपर्यंत",
+            "hi": "BPL सूची में नाम, या परिवार की सालाना आय 21,000 रुपये तक"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "sgn_in_sanjay_gandhi_group",
+          "type": "supplemental_bool",
+          "key": "in_sanjay_gandhi_group",
+          "expected": true,
+          "label": {
+            "en": "Belongs to one of the groups the scheme supports",
+            "mr": "योजनेतील एखाद्या गटातील आहे",
+            "hi": "योजना में शामिल किसी समूह से हैं"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Does one of these apply to you: destitute, disabled, unable to work because of a serious illness, a destitute widow, divorced without support, an unmarried woman over 35, transgender, or the wife of a prisoner?",
+            "mr": "यापैकी काही तुम्हाला लागू होते का: निराधार, दिव्यांग, गंभीर आजारामुळे काम करता न येणे, निराधार विधवा, पोटगी नसलेली घटस्फोटित महिला, 35 वर्षांवरील अविवाहित महिला, तृतीयपंथी, किंवा कैद्याची पत्नी?",
+            "hi": "क्या इनमें से कुछ आप पर लागू होता है: निराधार, दिव्यांग, गंभीर बीमारी के कारण काम न कर पाना, निराधार विधवा, बिना गुज़ारा भत्ते के तलाकशुदा, 35 से अधिक आयु की अविवाहित महिला, ट्रांसजेंडर, या कैदी की पत्नी?"
+          }
+        },
+        {
+          "id": "sgn_maharashtra_resident_15_years",
+          "type": "supplemental_bool",
+          "key": "maharashtra_resident_15_years",
+          "expected": true,
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Lived in Maharashtra for at least 15 years",
+            "mr": "किमान 15 वर्षे महाराष्ट्रात वास्तव्य",
+            "hi": "कम से कम 15 साल से महाराष्ट्र में रह रहे हैं"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Have you lived in Maharashtra for at least 15 years?",
+            "mr": "तुम्ही किमान 15 वर्षांपासून महाराष्ट्रात राहत आहात का?",
+            "hi": "क्या आप कम से कम 15 साल से महाराष्ट्र में रह रहे हैं?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "pension",
+        "disability",
+        "income_support"
+      ],
+      "objective": {
+        "en": "Give a monthly income to destitute people who cannot support themselves.",
+        "mr": "स्वतःचा उदरनिर्वाह करू न शकणाऱ्या निराधार व्यक्तींना मासिक मदत देणे.",
+        "hi": "उन निराधार लोगों को मासिक सहायता देना जो अपना गुज़ारा नहीं कर सकते।"
+      }
+    },
+    {
+      "id": "mh-shravanbal",
+      "short_name": "Shravanbal Pension",
+      "name": {
+        "en": "Shravanbal Seva Rajya Nivruttivetan Yojana",
+        "mr": "श्रावणबाळ सेवा राज्य निवृत्तीवेतन योजना",
+        "hi": "श्रावणबाल सेवा राज्य निवृत्तिवेतन योजना"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "Social Justice and Special Assistance Department",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "senior_citizens"
+      ],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Rs. 1,500 a month for each beneficiary.",
+        "mr": "प्रत्येक लाभार्थ्याला दरमहा 1,500 रुपये.",
+        "hi": "हर लाभार्थी को 1,500 रुपये प्रति माह।"
+      },
+      "required_documents": [
+        "identity_proof",
+        "age_or_birth_certificate",
+        "domicile_certificate",
+        "income_certificate",
+        "bank_passbook"
+      ],
+      "document_notes": "Proof that your name is on the BPL list can be used in place of an income certificate.",
+      "application_steps": [
+        {
+          "en": "Get the form from the Sanjay Gandhi Yojana branch at the Collector or Tehsildar office, or from the Talathi office.",
+          "mr": "जिल्हाधिकारी किंवा तहसीलदार कार्यालयातील संजय गांधी योजना शाखा किंवा तलाठी कार्यालयातून अर्ज घ्या.",
+          "hi": "कलेक्टर या तहसीलदार कार्यालय की संजय गांधी योजना शाखा या तलाठी कार्यालय से फ़ॉर्म लें।"
+        },
+        {
+          "en": "Fill it in, add a passport-size photo and attach self-attested copies of the documents.",
+          "mr": "अर्ज भरा, पासपोर्ट आकाराचा फोटो लावा आणि कागदपत्रांच्या स्वसाक्षांकित प्रती जोडा.",
+          "hi": "फ़ॉर्म भरें, पासपोर्ट आकार की फ़ोटो लगाएँ और दस्तावेज़ों की स्वयं सत्यापित प्रतियाँ जोड़ें।"
+        },
+        {
+          "en": "Submit it at that office, or online through a Setu, Maha E-Seva or Aaple Sarkar centre.",
+          "mr": "तो त्याच कार्यालयात, किंवा सेतू, महा ई-सेवा किंवा आपले सरकार केंद्रातून ऑनलाइन सादर करा.",
+          "hi": "इसे उसी कार्यालय में, या सेतु, महा ई-सेवा या आपले सरकार केंद्र से ऑनलाइन जमा करें।"
+        },
+        {
+          "en": "Take a receipt and keep it safe.",
+          "mr": "पोचपावती घ्या आणि जपून ठेवा.",
+          "hi": "रसीद लें और सँभालकर रखें।"
+        }
+      ],
+      "official_application_url": "https://sjsa.maharashtra.gov.in/",
+      "source": {
+        "primary_reference": "https://nagpur.gov.in/?p=31896",
+        "official_portal": "https://sjsa.maharashtra.gov.in/",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://nagpur.gov.in/?p=31896",
+          "https://amravati.gov.in/scheme/sanjay-gandhi-niradhar-yojana/"
+        ],
+        "guideline_url": "https://amravati.gov.in/scheme/sanjay-gandhi-niradhar-yojana/",
+        "note": "Official pages differ on whether the age is 65 or above 65, and part of the pension may come from the central scheme. Confirm at the Tehsildar office."
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
+      "deadline_note": null,
+      "rules": [
+        {
+          "id": "shr_age",
+          "type": "age_min",
+          "value": 65,
+          "label": {
+            "en": "Age 65 years or above",
+            "mr": "वय 65 वर्षे किंवा अधिक",
+            "hi": "आयु 65 वर्ष या अधिक"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "shr_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "shr_need",
+          "type": "any_of",
+          "rules": [
+            {
+              "id": "shr_bpl",
+              "type": "bpl_status",
+              "expected": true
+            },
+            {
+              "id": "shr_income",
+              "type": "income_max",
+              "value": 21000
+            }
+          ],
+          "label": {
+            "en": "On the BPL list, or family annual income up to Rs. 21,000",
+            "mr": "BPL यादीत नाव, किंवा कुटुंबाचे वार्षिक उत्पन्न 21,000 रुपयांपर्यंत",
+            "hi": "BPL सूची में नाम, या परिवार की सालाना आय 21,000 रुपये तक"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "shr_maharashtra_resident_15_years",
+          "type": "supplemental_bool",
+          "key": "maharashtra_resident_15_years",
+          "expected": true,
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Lived in Maharashtra for at least 15 years",
+            "mr": "किमान 15 वर्षे महाराष्ट्रात वास्तव्य",
+            "hi": "कम से कम 15 साल से महाराष्ट्र में रह रहे हैं"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Have you lived in Maharashtra for at least 15 years?",
+            "mr": "तुम्ही किमान 15 वर्षांपासून महाराष्ट्रात राहत आहात का?",
+            "hi": "क्या आप कम से कम 15 साल से महाराष्ट्र में रह रहे हैं?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "pension"
+      ],
+      "objective": {
+        "en": "Give older people without support a monthly pension.",
+        "mr": "निराधार ज्येष्ठ नागरिकांना मासिक पेन्शन देणे.",
+        "hi": "बेसहारा बुज़ुर्गों को मासिक पेंशन देना।"
+      }
+    },
+    {
+      "id": "mh-namo-shetkari",
+      "short_name": "Namo Shetkari",
+      "name": {
+        "en": "Namo Shetkari Mahasanman Nidhi Yojana",
+        "mr": "नमो शेतकरी महासन्मान निधी योजना",
+        "hi": "नमो शेतकरी महासम्मान निधि योजना"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "Department of Agriculture",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "farmers_agricultural_workers"
+      ],
+      "target_occupations": [
+        "farmer"
+      ],
+      "benefits": {
+        "en": "Rs. 6,000 a year in three equal instalments, in addition to PM-KISAN.",
+        "mr": "PM-KISAN व्यतिरिक्त वर्षाला तीन समान हप्त्यांत 6,000 रुपये.",
+        "hi": "PM-KISAN के अलावा साल में तीन बराबर किस्तों में 6,000 रुपये।"
+      },
+      "required_documents": [
+        "identity_proof",
+        "land_record",
+        "bank_passbook"
+      ],
+      "document_notes": "The bank account must be linked to Aadhaar.",
+      "application_steps": [
+        {
+          "en": "First register for PM-KISAN and complete its e-KYC. Registered, eligible PM-KISAN farmers are the beneficiaries of this scheme.",
+          "mr": "आधी PM-KISAN मध्ये नोंदणी करा आणि त्याचे e-KYC पूर्ण करा. PM-KISAN चे नोंदणीकृत पात्र शेतकरी हेच या योजनेचे लाभार्थी आहेत.",
+          "hi": "पहले PM-KISAN में पंजीकरण करें और उसका e-KYC पूरा करें। PM-KISAN के पंजीकृत पात्र किसान ही इस योजना के लाभार्थी हैं।"
+        },
+        {
+          "en": "Make sure your bank account is linked to Aadhaar.",
+          "mr": "तुमचे बँक खाते आधारशी जोडलेले असल्याची खात्री करा.",
+          "hi": "पक्का करें कि आपका बैंक खाता आधार से जुड़ा है।"
+        },
+        {
+          "en": "Check your payment status on the official portal.",
+          "mr": "अधिकृत पोर्टलवर पैसे जमा झाल्याची स्थिती तपासा.",
+          "hi": "आधिकारिक पोर्टल पर भुगतान की स्थिति देखें।"
+        }
+      ],
+      "official_application_url": "https://nsmny.mahait.org/",
+      "source": {
+        "primary_reference": "https://web.umang.gov.in/landing/scheme/detail/namo-shetkari-mahasanman-nidhi-yojana.html",
+        "official_portal": "https://nsmny.mahait.org/",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://web.umang.gov.in/landing/scheme/detail/namo-shetkari-mahasanman-nidhi-yojana.html",
+          "https://nsmny.mahait.org/"
+        ]
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "reference_verified",
+      "deadline_note": null,
+      "rules": [
+        {
+          "id": "nsm_cat",
+          "type": "category_any",
+          "values": [
+            "farmers_agricultural_workers"
+          ],
+          "label": {
+            "en": "Farmer",
+            "mr": "शेतकरी",
+            "hi": "किसान"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "nsm_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "nsm_is_pm_kisan_beneficiary",
+          "type": "supplemental_bool",
+          "key": "is_pm_kisan_beneficiary",
+          "expected": true,
+          "label": {
+            "en": "Registered and eligible under PM-KISAN",
+            "mr": "PM-KISAN मध्ये नोंदणीकृत आणि पात्र",
+            "hi": "PM-KISAN में पंजीकृत और पात्र"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Are you registered for PM-KISAN and receiving its payments?",
+            "mr": "तुम्ही PM-KISAN मध्ये नोंदणीकृत आहात आणि त्याचे पैसे मिळतात का?",
+            "hi": "क्या आप PM-KISAN में पंजीकृत हैं और उसकी राशि पा रहे हैं?"
+          }
+        },
+        {
+          "id": "nsm_has_own_aadhaar_linked_bank_account",
+          "type": "supplemental_bool",
+          "key": "has_own_aadhaar_linked_bank_account",
+          "expected": true,
+          "evidence": [
+            "bank_passbook"
+          ],
+          "label": {
+            "en": "Has an Aadhaar-linked bank account",
+            "mr": "आधार-लिंक बँक खाते आहे",
+            "hi": "आधार से जुड़ा बैंक खाता है"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Do you have your own bank account linked to Aadhaar?",
+            "mr": "तुमचे स्वतःचे आधारशी जोडलेले बँक खाते आहे का?",
+            "hi": "क्या आपका अपना आधार से जुड़ा बैंक खाता है?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "farming",
+        "income_support"
+      ],
+      "objective": {
+        "en": "Add a state payment to the PM-KISAN support that farmers receive.",
+        "mr": "शेतकऱ्यांना मिळणाऱ्या PM-KISAN मदतीत राज्याची रक्कम जोडणे.",
+        "hi": "किसानों को मिलने वाली PM-KISAN सहायता में राज्य की राशि जोड़ना।"
+      }
+    },
+    {
+      "id": "mh-lek-ladki",
+      "short_name": "Lek Ladki",
+      "name": {
+        "en": "Lek Ladki Yojana",
+        "mr": "लेक लाडकी योजना",
+        "hi": "लेक लाडकी योजना"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "Women and Child Development Department",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "children_adolescents",
+        "women"
+      ],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Rs. 1,01,000 in total, paid in five instalments from birth until the girl turns 18.",
+        "mr": "जन्मापासून मुलगी 18 वर्षांची होईपर्यंत पाच हप्त्यांत एकूण 1,01,000 रुपये.",
+        "hi": "जन्म से 18 वर्ष की आयु तक पाँच किस्तों में कुल 1,01,000 रुपये।"
+      },
+      "required_documents": [
+        "age_or_birth_certificate",
+        "income_certificate",
+        "identity_proof",
+        "bank_passbook",
+        "ration_card",
+        "domicile_certificate"
+      ],
+      "document_notes": "Later instalments need a school bonafide certificate and a family planning certificate. For the last one, the girl must be unmarried.",
+      "application_steps": [
+        {
+          "en": "Register the girl's birth with the local body.",
+          "mr": "स्थानिक स्वराज्य संस्थेत मुलीच्या जन्माची नोंदणी करा.",
+          "hi": "स्थानीय निकाय में बेटी के जन्म का पंजीकरण कराएँ।"
+        },
+        {
+          "en": "Give the form and documents to the Anganwadi worker in your area.",
+          "mr": "तुमच्या भागातील अंगणवाडी सेविकेकडे अर्ज आणि कागदपत्रे द्या.",
+          "hi": "अपने क्षेत्र की आंगनवाड़ी सेविका को फ़ॉर्म और दस्तावेज़ दें।"
+        },
+        {
+          "en": "The supervisor and project officer check it. If something is missing, they tell you in writing.",
+          "mr": "पर्यवेक्षिका आणि प्रकल्प अधिकारी तपासणी करतात. काही कमी असल्यास ते लेखी कळवतात.",
+          "hi": "पर्यवेक्षक और परियोजना अधिकारी जाँच करते हैं। कुछ कमी हो तो वे लिखित में बताते हैं।"
+        }
+      ],
+      "official_application_url": "https://www.zpsatara.gov.in/?p=8588",
+      "source": {
+        "primary_reference": "https://www.zpsatara.gov.in/?p=8588",
+        "official_portal": "https://www.zpsatara.gov.in/?p=8588",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://www.zpsatara.gov.in/?p=8588",
+          "https://www.zpbeed.gov.in/en/scheme/lek-ladki-yojana/"
+        ],
+        "guideline_url": "https://www.zpsatara.gov.in/?p=8588",
+        "note": "Applications are made on paper through the Anganwadi worker. The link opens a district government page that explains the scheme."
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "reference_verified",
+      "deadline_note": null,
+      "rules": [
+        {
+          "id": "lek_cat",
+          "type": "category_any",
+          "values": [
+            "children_adolescents",
+            "women"
+          ],
+          "label": {
+            "en": "For a girl child; a parent can apply",
+            "mr": "मुलीसाठी; पालक अर्ज करू शकतात",
+            "hi": "बेटी के लिए; माता-पिता आवेदन कर सकते हैं"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "lek_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "lek_income",
+          "type": "income_max",
+          "value": 100000,
+          "label": {
+            "en": "Family annual income up to Rs. 1,00,000",
+            "mr": "कुटुंबाचे वार्षिक उत्पन्न 1,00,000 रुपयांपर्यंत",
+            "hi": "परिवार की सालाना आय 1,00,000 रुपये तक"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "lek_girl_born_on_or_after_april_2023",
+          "type": "supplemental_bool",
+          "key": "girl_born_on_or_after_april_2023",
+          "expected": true,
+          "evidence": [
+            "age_or_birth_certificate"
+          ],
+          "label": {
+            "en": "Girl born on or after 1 April 2023",
+            "mr": "मुलीचा जन्म 1 एप्रिल 2023 किंवा त्यानंतर",
+            "hi": "बेटी का जन्म 1 अप्रैल 2023 या उसके बाद"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Is there a girl in your family born on or after 1 April 2023?",
+            "mr": "तुमच्या कुटुंबात 1 एप्रिल 2023 किंवा त्यानंतर जन्मलेली मुलगी आहे का?",
+            "hi": "क्या आपके परिवार में 1 अप्रैल 2023 या उसके बाद जन्मी बेटी है?"
+          }
+        },
+        {
+          "id": "lek_has_yellow_or_orange_ration_card",
+          "type": "supplemental_bool",
+          "key": "has_yellow_or_orange_ration_card",
+          "expected": true,
+          "evidence": [
+            "ration_card"
+          ],
+          "label": {
+            "en": "Yellow or orange ration card",
+            "mr": "पिवळे किंवा केशरी रेशन कार्ड",
+            "hi": "पीला या नारंगी राशन कार्ड"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Does your family have a yellow or orange ration card?",
+            "mr": "तुमच्या कुटुंबाकडे पिवळे किंवा केशरी रेशन कार्ड आहे का?",
+            "hi": "क्या आपके परिवार के पास पीला या नारंगी राशन कार्ड है?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "women_family"
+      ],
+      "objective": {
+        "en": "Encourage the birth and education of girls and prevent child marriage.",
+        "mr": "मुलींच्या जन्माला आणि शिक्षणाला प्रोत्साहन देणे आणि बालविवाह रोखणे.",
+        "hi": "बेटियों के जन्म और शिक्षा को बढ़ावा देना और बाल विवाह रोकना।"
+      }
+    },
+    {
+      "id": "mh-mjpjay",
+      "short_name": "MJPJAY",
+      "name": {
+        "en": "Mahatma Jyotirao Phule Jan Arogya Yojana",
+        "mr": "महात्मा ज्योतिराव फुले जन आरोग्य योजना",
+        "hi": "महात्मा ज्योतिराव फुले जन आरोग्य योजना"
+      },
+      "ministry": "Government of Maharashtra",
+      "department": "Public Health Department (State Health Assurance Society)",
+      "jurisdiction": "State (Maharashtra)",
+      "level": "state",
+      "citizen_categories": [
+        "senior_citizens",
+        "women",
+        "unorganised_daily_wage_workers",
+        "farmers_agricultural_workers",
+        "persons_with_disabilities",
+        "students_youth",
+        "children_adolescents"
+      ],
+      "target_occupations": [],
+      "benefits": {
+        "en": "Free treatment up to Rs. 5 lakh for the family at hospitals in the scheme.",
+        "mr": "योजनेतील रुग्णालयांत कुटुंबासाठी 5 लाख रुपयांपर्यंत मोफत उपचार.",
+        "hi": "योजना के अस्पतालों में परिवार के लिए 5 लाख रुपये तक मुफ़्त इलाज।"
+      },
+      "required_documents": [
+        "ration_card",
+        "identity_proof"
+      ],
+      "document_notes": "Families without a ration card may be able to use a domicile or Tehsildar certificate. Ask the Arogya Mitra.",
+      "application_steps": [
+        {
+          "en": "Go to a hospital in the scheme and meet the Arogya Mitra at the help desk.",
+          "mr": "योजनेतील रुग्णालयात जा आणि मदत कक्षावरील आरोग्य मित्राला भेटा.",
+          "hi": "योजना के अस्पताल में जाएँ और सहायता डेस्क पर आरोग्य मित्र से मिलें।"
+        },
+        {
+          "en": "Show your ration card and Aadhaar card. The Arogya Mitra registers the patient.",
+          "mr": "रेशन कार्ड आणि आधार कार्ड दाखवा. आरोग्य मित्र रुग्णाची नोंदणी करतात.",
+          "hi": "राशन कार्ड और आधार कार्ड दिखाएँ। आरोग्य मित्र मरीज़ का पंजीकरण करते हैं।"
+        },
+        {
+          "en": "Ask which treatments are covered before you are admitted.",
+          "mr": "दाखल होण्यापूर्वी कोणते उपचार समाविष्ट आहेत ते विचारा.",
+          "hi": "भर्ती होने से पहले पूछें कि कौन से इलाज शामिल हैं।"
+        }
+      ],
+      "official_application_url": "https://www.jeevandayee.gov.in/",
+      "source": {
+        "primary_reference": "https://www.zpsatara.gov.in/?p=8986",
+        "official_portal": "https://www.jeevandayee.gov.in/",
+        "verification_method": "official_page_review",
+        "references": [
+          "https://www.zpsatara.gov.in/?p=8986",
+          "https://www.jeevandayee.gov.in/"
+        ],
+        "note": "The Rs. 5 lakh figure is from a district government page; older state pages give Rs. 1.5 lakh. Confirm the cover and the hospital with the Arogya Mitra.",
+        "helpline": "155388"
+      },
+      "effective_date": null,
+      "effective_date_note": null,
+      "last_verified_date": "2026-12-29",
+      "verification_status": "needs_confirmation",
+      "deadline_note": null,
+      "rules": [
+        {
+          "id": "mjp_state",
+          "type": "state_any",
+          "values": [
+            "Maharashtra"
+          ],
+          "evidence": [
+            "domicile_certificate"
+          ],
+          "label": {
+            "en": "Resident of Maharashtra",
+            "mr": "महाराष्ट्राचे रहिवासी",
+            "hi": "महाराष्ट्र के निवासी"
+          },
+          "mandatory": true
+        },
+        {
+          "id": "mjp_has_ration_card_or_domicile",
+          "type": "supplemental_bool",
+          "key": "has_ration_card_or_domicile",
+          "expected": true,
+          "evidence": [
+            "ration_card"
+          ],
+          "label": {
+            "en": "Has a yellow, orange, Antyodaya, Annapurna or white ration card",
+            "mr": "पिवळे, केशरी, अंत्योदय, अन्नपूर्णा किंवा पांढरे रेशन कार्ड आहे",
+            "hi": "पीला, नारंगी, अंत्योदय, अन्नपूर्णा या सफ़ेद राशन कार्ड है"
+          },
+          "mandatory": true,
+          "question": {
+            "en": "Does your family have a Maharashtra ration card (yellow, orange, Antyodaya, Annapurna or white)?",
+            "mr": "तुमच्या कुटुंबाकडे महाराष्ट्राचे रेशन कार्ड आहे का (पिवळे, केशरी, अंत्योदय, अन्नपूर्णा किंवा पांढरे)?",
+            "hi": "क्या आपके परिवार के पास महाराष्ट्र का राशन कार्ड है (पीला, नारंगी, अंत्योदय, अन्नपूर्णा या सफ़ेद)?"
+          }
+        }
+      ],
+      "states": [
+        "Maharashtra"
+      ],
+      "benefit_types": [
+        "health",
+        "insurance"
+      ],
+      "objective": {
+        "en": "Give families free treatment for serious illness at listed hospitals.",
+        "mr": "यादीतील रुग्णालयांत गंभीर आजारांवर मोफत उपचार देणे.",
+        "hi": "सूचीबद्ध अस्पतालों में गंभीर बीमारी का मुफ़्त इलाज देना।"
+      }
     }
   ]
 }

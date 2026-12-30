@@ -1,4 +1,4 @@
-"""Pydantic schemas for Phase 4: Application Readiness, Reports, Deadlines & Assisted Mode."""
+"""Pydantic schemas for Application Readiness, Reports, Deadlines & Assisted Mode."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.core.constants import LocaleCode
 from app.core.security import contains_unsafe_markup, sanitize_text
 from app.schemas.phase3 import DocumentEvidenceEntry, DocumentIntelligenceReport
+from app.schemas.facts import CitizenFacts
 from app.schemas.profile import UniversalCitizenProfileInput
 from app.schemas.scheme import EligibilityOutcome, SchemeEvaluationResponse
 
@@ -80,11 +81,20 @@ class DeadlineItem(BaseModel):
     verification_status: str
 
 
+class ScoreComponent(BaseModel):
+    code: Literal["profile", "eligibility", "documents", "prerequisites"]
+    points: int
+    max_points: int
+    done: int
+    total: int
+
+
 class ReadinessRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     profile_id: str | None = Field(default=None, max_length=64)
     profile: UniversalCitizenProfileInput | None = None
+    facts: CitizenFacts | None = None
     scheme_id: str = Field(..., min_length=2, max_length=64)
     supplemental_answers: dict[str, bool | int | float | str | None] = Field(default_factory=dict)
     document_evidence: list[DocumentEvidenceEntry] = Field(default_factory=list, max_length=40)
@@ -98,6 +108,7 @@ class ApplicationReadinessReport(BaseModel):
     readiness_stage: ReadinessStage
     readiness_stage_label: str
     readiness_score: int
+    score_components: list[ScoreComponent] = Field(default_factory=list)
     can_proceed_to_apply: bool
     eligibility_authority: str = "python_deterministic_v2"
     ai_override_allowed: bool = False

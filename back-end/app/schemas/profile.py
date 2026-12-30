@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
 
 from app.core.constants import (
     DOCUMENT_STATUSES,
@@ -39,6 +39,14 @@ def _check_safe_string(value: str | None, field_name: str) -> str | None:
     if cleaned and contains_unsafe_markup(cleaned):
         raise ValueError(f"{field_name} contains disallowed markup or script content.")
     return cleaned
+
+
+check_safe_string = _check_safe_string
+
+EducationLevel = Literal[
+    "below_10", "class_10", "class_12", "diploma_iti", "graduate", "postgraduate"
+]
+InstitutionType = Literal["government", "aided", "private", "other"]
 
 
 def _compute_age_from_dob(dob: date, today: date | None = None) -> int:
@@ -115,6 +123,22 @@ class FamilyDetails(BaseModel):
         return self
 
 
+class EducationInfo(BaseModel):
+    """Highest level, or the level being studied now for students."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    level: EducationLevel
+    course: str | None = Field(default=None, max_length=80)
+    year: int | None = Field(default=None, ge=1, le=10)
+    institution_type: InstitutionType | None = None
+
+    @field_validator("course", mode="before")
+    @classmethod
+    def sanitize_course(cls, v: object) -> str | None:
+        return None if v is None else _check_safe_string(str(v), "course")
+
+
 class DocumentItem(BaseModel):
     """Stores document readiness status only — never raw government ID numbers."""
 
@@ -146,6 +170,25 @@ class DocumentItem(BaseModel):
         return _check_safe_string(str(v), "note")
 
 
+class CitizenDetails(BaseModel):
+    """Optional contact and preferences; never identity verification."""
+    model_config = ConfigDict(extra="forbid")
+    mobile: str | None = Field(default=None, pattern=r"^[6-9][0-9]{9}$")
+    email: str | None = Field(default=None, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    gender: Literal["female", "male", "other"] | None = None
+    address: str | None = Field(default=None, max_length=300)
+    employment_status: Literal["student", "employed", "self_employed", "unemployed", "retired", "other"] | None = None
+    income_source: str | None = Field(default=None, max_length=100)
+    household_structure: Literal["single", "nuclear", "joint", "other"] | None = None
+    stark_consent: bool = False
+    sensitive_consent: bool = False
+
+    @field_validator("address", "income_source", mode="before")
+    @classmethod
+    def safe_text(cls, value, info):
+        return None if value is None else _check_safe_string(str(value), info.field_name)
+
+
 class UniversalCitizenProfileInput(BaseModel):
     """Validated input model for creating or updating a Universal Citizen Profile."""
 
@@ -154,8 +197,9 @@ class UniversalCitizenProfileInput(BaseModel):
     display_name: str | None = Field(
         default=None,
         max_length=100,
-        description="Optional alias or demo name. Do not enter real sensitive citizen PII in Phase 1.",
+        description="Optional alias or demo name. Never an ID number.",
     )
+    details: CitizenDetails = Field(default_factory=CitizenDetails)
     preferred_language: LocaleCode = "en"
     entry_mode: EntryMode = "citizen"
     csc_center_code: str | None = Field(default=None, max_length=24)
@@ -163,15 +207,23 @@ class UniversalCitizenProfileInput(BaseModel):
     date_of_birth: date | None = None
     age: int | None = Field(default=None, ge=0, le=120)
 
-    citizen_categories: list[str] = Field(..., min_length=1, max_length=7)
+    # Empty is valid: a salaried adult may belong to none of the seven groups.
+    citizen_categories: list[str] = Field(..., max_length=7)
     occupations: list[str] = Field(..., min_length=1, max_length=16)
     custom_occupation: str | None = Field(default=None, max_length=80)
 
     location: LocationInfo
     income: IncomeInfo
     family: FamilyDetails
+    education: EducationInfo | None = None
     documents: list[DocumentItem] = Field(default_factory=list, max_length=25)
-    consent_acknowledged: bool = True
+    # No default: consent must be stated. False is allowed for unsaved previews only.
+    consent_acknowledged: bool
+
+    # Set only by CitizenFacts.to_profile(): what is not known yet, for the rule engine.
+    _undetermined: frozenset[str] = PrivateAttr(default=frozenset())
+    _interests: tuple[str, ...] = PrivateAttr(default=())
+    _income_at_most: int | None = PrivateAttr(default=None)
 
     @field_validator("display_name", "custom_occupation", mode="before")
     @classmethod
@@ -272,6 +324,10 @@ class UniversalCitizenProfileRecord(BaseModel):
     profile_id: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    storage_mode: Literal["in_memory_phase1", "sqlite", "postgresql"] = "in_memory_phase1"
+    storage_mode: Literal["in_memory", "sqlite", "postgresql"] = "in_memory"
     profile: UniversalCitizenProfileInput
     readiness: ProfileReadinessSummary
+
+
+class ProfileCreatedRecord(UniversalCitizenProfileRecord):
+    owner_token: str = Field(description="Returned once. Only its hash is stored.")

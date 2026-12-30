@@ -37,6 +37,5 @@ def get_platform_metadata() -> ApiResponse[PlatformMetadataResponse]:
         document_statuses=list(DOCUMENT_STATUSES),
         states=list(INDIAN_STATES),
         database_status=get_database_status_label(settings),
-        phase=1,
     )
     return ApiResponse(message="Metadata loaded.", data=payload)

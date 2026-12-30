@@ -6,9 +6,9 @@ from app.core.constants import LocaleCode
 
 _MESSAGES: dict[str, dict[LocaleCode, str]] = {
     "profile_created": {
-        "en": "Universal Citizen Profile created (Phase 1 temporary in-memory store).",
-        "mr": "सार्वत्रिक नागरिक प्रोफाईल तयार झाले (टप्पा १ तात्पुरती मेमरी साठवणूक).",
-        "hi": "सार्वभौमिक नागरिक प्रोफ़ाइल तैयार हुई (चरण 1 अस्थायी मेमोरी संग्रह)।",
+        "en": "Your profile has been created.",
+        "mr": "तुमचे प्रोफाईल तयार झाले.",
+        "hi": "आपकी प्रोफ़ाइल बन गई है।",
     },
     "profile_updated": {
         "en": "Universal Citizen Profile updated.",

@@ -1,53 +1,38 @@
-"""Phase 3 STARK AI — Your Personal Application Architect API routes."""
+"""STARK AI — Your Personal Application Architect API routes."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, HTTPException, Header, Request, status
 
 from app.core.config import get_settings
+from app.core.limits import CHAT_AI_BUCKET, rate_limited
+from app.core.ownership import resolve_request_profile, load_owned_profile
 from app.modules.stark_ai.architect import build_application_blueprint
+from app.modules.stark_ai.chat import answer_chat
+from app.modules.stark_ai.interview import answer_interview
 from app.modules.stark_ai.client import StarkAIClient
-from app.repositories.base import DatabaseNotConfiguredError
 from app.repositories.factory import (
-    get_profile_repository,
     get_scheme_catalog_repository,
 )
 from app.repositories.postgres_db import DatabaseConnectionError
+from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.common import ApiResponse
 from app.schemas.phase3 import (
     StarkAIEnvelope,
     StarkBlueprintRequest,
-    StarkBlueprintResponse,
     StarkGenerateRequest,
 )
+from app.schemas.stark import StarkBlueprintResponse
 from app.services.localization import resolve_locale
 
 router = APIRouter(prefix="/stark", tags=["STARK AI"])
 
 
-def _resolve_profile_and_scheme(settings, profile_id, inline_profile, scheme_id):
-    profile = inline_profile
-    if profile is None and profile_id:
-        try:
-            repo = get_profile_repository(settings)
-            record = repo.get(profile_id)
-        except (DatabaseNotConfiguredError, DatabaseConnectionError) as exc:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=str(exc),
-            ) from exc
-        if not record:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Profile '{profile_id}' not found.",
-            )
-        profile = record.profile
+def _resolve_profile_and_scheme(settings, profile_id, inline_profile, scheme_id, x_profile_token, facts=None):
+    profile = resolve_request_profile(settings, profile_id, inline_profile, x_profile_token, facts)
 
-    if profile is None:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Provide either profile_id or an inline profile object.",
-        )
+    if profile_id and not profile.details.stark_consent:
+        raise HTTPException(status_code=403, detail="Enable STARK profile consent in your profile first.")
 
     try:
         loader = get_scheme_catalog_repository(settings)
@@ -81,12 +66,13 @@ def get_stark_status() -> ApiResponse[dict[str, object]]:
 @router.post("/blueprint", response_model=ApiResponse[StarkBlueprintResponse])
 def create_blueprint(
     request: StarkBlueprintRequest,
+    x_profile_token: str | None = Header(default=None, alias="X-Profile-Token"),
     accept_language: str | None = Header(default=None, alias="Accept-Language"),
 ) -> ApiResponse[StarkBlueprintResponse]:
     settings = get_settings()
     locale = resolve_locale(accept_language or request.preferred_language)
     profile, scheme, disclaimer = _resolve_profile_and_scheme(
-        settings, request.profile_id, request.profile, request.scheme_id
+        settings, request.profile_id, request.profile, request.scheme_id, x_profile_token, request.facts
     )
     blueprint = build_application_blueprint(
         settings=settings,
@@ -107,6 +93,7 @@ def create_blueprint(
 @router.post("/generate", response_model=ApiResponse[StarkAIEnvelope])
 def generate_with_gemini(
     request: StarkGenerateRequest,
+    x_profile_token: str | None = Header(default=None, alias="X-Profile-Token"),
     accept_language: str | None = Header(default=None, alias="Accept-Language"),
 ) -> ApiResponse[StarkAIEnvelope]:
     """Invoke live Gemini LLM for one of the 5 capabilities.
@@ -117,7 +104,7 @@ def generate_with_gemini(
     settings = get_settings()
     locale = resolve_locale(accept_language or request.target_language)
     profile, scheme, disclaimer = _resolve_profile_and_scheme(
-        settings, request.profile_id, request.profile, request.scheme_id
+        settings, request.profile_id, request.profile, request.scheme_id, x_profile_token, request.facts
     )
 
     blueprint = build_application_blueprint(
@@ -175,3 +162,30 @@ def generate_with_gemini(
         )
 
     return ApiResponse(message="STARK AI response generated via Gemini.", data=result)
+
+
+@router.post("/chat", response_model=ApiResponse[ChatResponse])
+def chat(
+    request: ChatRequest,
+    http: Request,
+    x_profile_token: str | None = Header(default=None, alias="X-Profile-Token"),
+    accept_language: str | None = Header(default=None, alias="Accept-Language"),
+) -> ApiResponse[ChatResponse]:
+    """Answer scheme questions, or run the interview when `interview` is sent.
+
+    Needs no profile, stores nothing, and never decides eligibility.
+    """
+    if request.interview is None or request.interview.action == "message":
+        client = http.client.host if http.client else "unknown"
+        wait = http.state.limiter.retry_after(client, *CHAT_AI_BUCKET)
+        if wait:
+            return rate_limited(wait)  # type: ignore[return-value]
+    settings = get_settings()
+    locale = resolve_locale(accept_language or request.preferred_language)
+    if request.profile_id:
+        profile = load_owned_profile(settings, request.profile_id, x_profile_token).profile
+        if request.interview is None or not profile.details.stark_consent:
+            raise HTTPException(status_code=403, detail="Profile use requires an interview and current STARK consent.")
+    schemes = get_scheme_catalog_repository(settings).list_schemes()
+    reply = answer_interview if request.interview else answer_chat
+    return ApiResponse(message="Answer ready.", data=reply(settings, request, schemes, locale))

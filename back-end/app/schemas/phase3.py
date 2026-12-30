@@ -1,4 +1,4 @@
-"""Pydantic schemas for Phase 3: Document Intelligence & STARK AI."""
+"""Pydantic schemas for Document Intelligence & STARK AI."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.constants import LocaleCode, VALID_DOCUMENT_IDS
 from app.core.security import contains_unsafe_markup, sanitize_text
+from app.schemas.facts import CitizenFacts
 from app.schemas.profile import DocumentStatus, UniversalCitizenProfileInput
-from app.schemas.scheme import EligibilityOutcome, SchemeSummary
 
 ProvenanceType = Literal[
     "self_reported",
@@ -108,6 +108,7 @@ class ChecklistItem(BaseModel):
     depends_on: list[str] = Field(default_factory=list)
     preparation_step_order: int
     preparation_tip: str
+    issued_by: str = ""
     required_for_scheme: bool
 
 
@@ -143,6 +144,7 @@ class DocumentIntelligenceRequest(BaseModel):
 
     profile_id: str | None = Field(default=None, max_length=64)
     profile: UniversalCitizenProfileInput | None = None
+    facts: CitizenFacts | None = None
     scheme_id: str | None = Field(default=None, max_length=64)
     document_evidence: list[DocumentEvidenceEntry] = Field(default_factory=list, max_length=40)
     preferred_language: LocaleCode = "en"
@@ -201,6 +203,7 @@ class StarkBlueprintRequest(BaseModel):
 
     profile_id: str | None = Field(default=None, max_length=64)
     profile: UniversalCitizenProfileInput | None = None
+    facts: CitizenFacts | None = None
     scheme_id: str = Field(..., min_length=2, max_length=64)
     supplemental_answers: dict[str, bool | int | float | str | None] = Field(default_factory=dict)
     document_evidence: list[DocumentEvidenceEntry] = Field(default_factory=list, max_length=40)
@@ -215,6 +218,7 @@ class StarkGenerateRequest(BaseModel):
     scheme_id: str = Field(..., min_length=2, max_length=64)
     profile_id: str | None = Field(default=None, max_length=64)
     profile: UniversalCitizenProfileInput | None = None
+    facts: CitizenFacts | None = None
     supplemental_answers: dict[str, bool | int | float | str | None] = Field(default_factory=dict)
     document_evidence: list[DocumentEvidenceEntry] = Field(default_factory=list, max_length=40)
     target_language: LocaleCode = "en"
@@ -226,6 +230,15 @@ class StarkGenerateRequest(BaseModel):
         return _safe_opt_text(v, "user_question")
 
 
+class ExplanationSections(BaseModel):
+    """Plain-language explanation. Official links and dates are added from the catalog."""
+
+    what_it_means: str
+    why_it_matters: str
+    required_documents: list[str] = Field(default_factory=list)
+    recommended_actions: list[str] = Field(default_factory=list)
+
+
 class StarkAIEnvelope(BaseModel):
     status: GeminiStatus
     configured: bool
@@ -234,26 +247,10 @@ class StarkAIEnvelope(BaseModel):
     capability: StarkCapability
     language: LocaleCode
     text: str | None = None
+    sections: ExplanationSections | None = None
     blocked_reason: str | None = None
     error_detail: str | None = None
     authority_notice: str = (
         "Python deterministic eligibility engine is the sole authority. "
         "STARK AI cannot override eligibility outcomes."
     )
-
-
-class StarkBlueprintResponse(BaseModel):
-    scheme: SchemeSummary
-    language: LocaleCode
-    eligibility_outcome: EligibilityOutcome
-    eligibility_outcome_label: str
-    eligibility_authority: str = "python_deterministic_v2"
-    ai_override_allowed: bool = False
-    scheme_blueprint: dict[str, object]
-    document_guide: dict[str, object]
-    journey_map: list[dict[str, object]]
-    language_translator: dict[str, object]
-    readiness_report: dict[str, object]
-    document_intelligence: DocumentIntelligenceReport
-    ai_narrative: StarkAIEnvelope
-    verification_disclaimer: str

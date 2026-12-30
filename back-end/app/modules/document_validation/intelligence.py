@@ -1,4 +1,4 @@
-"""Phase 3 Document Intelligence Engine.
+"""Document Intelligence Engine.
 
 Provides:
 - Dynamic checklist across common, occupation-specific, and scheme-specific docs.
@@ -67,6 +67,21 @@ DOCUMENT_DEPENDENCIES: dict[str, tuple[str, ...]] = {
     "education_certificate": ("identity_proof", "age_or_birth_certificate"),
     "worker_registration": ("identity_proof", "bank_passbook"),
     "disability_certificate": ("identity_proof", "age_or_birth_certificate"),
+}
+
+_ISSUED_BY: dict[str, dict[LocaleCode, str]] = {
+    "identity_proof": {"en": "UIDAI for Aadhaar, or the Election Commission for a voter card", "hi": "आधार के लिए UIDAI, या मतदाता कार्ड के लिए चुनाव आयोग", "mr": "आधारसाठी UIDAI, किंवा मतदार कार्डासाठी निवडणूक आयोग"},
+    "address_proof": {"en": "The office that issued the document you use, such as Aadhaar, voter card or an electricity bill", "hi": "जिस दस्तावेज़ का उपयोग करें उसे जारी करने वाला कार्यालय, जैसे आधार, मतदाता कार्ड या बिजली बिल", "mr": "तुम्ही वापरत असलेले कागदपत्र देणारे कार्यालय, जसे आधार, मतदार कार्ड किंवा वीज बिल"},
+    "age_or_birth_certificate": {"en": "The municipal body or Gram Panchayat, or your school", "hi": "नगर निकाय या ग्राम पंचायत, या आपका स्कूल", "mr": "नगरपालिका किंवा ग्रामपंचायत, किंवा तुमची शाळा"},
+    "income_certificate": {"en": "The Tehsildar or another authorised revenue officer", "hi": "तहसीलदार या अन्य अधिकृत राजस्व अधिकारी", "mr": "तहसीलदार किंवा इतर अधिकृत महसूल अधिकारी"},
+    "ration_card": {"en": "The state Food and Civil Supplies Department", "hi": "राज्य का खाद्य एवं नागरिक आपूर्ति विभाग", "mr": "राज्याचा अन्न व नागरी पुरवठा विभाग"},
+    "bank_passbook": {"en": "Your bank or post office", "hi": "आपका बैंक या डाकघर", "mr": "तुमची बँक किंवा पोस्ट ऑफिस"},
+    "domicile_certificate": {"en": "The Tehsildar or another authorised revenue officer", "hi": "तहसीलदार या अन्य अधिकृत राजस्व अधिकारी", "mr": "तहसीलदार किंवा इतर अधिकृत महसूल अधिकारी"},
+    "caste_certificate": {"en": "The Sub-Divisional Officer or another competent authority", "hi": "उप-विभागीय अधिकारी या अन्य सक्षम प्राधिकारी", "mr": "उपविभागीय अधिकारी किंवा इतर सक्षम प्राधिकारी"},
+    "land_record": {"en": "The state revenue or land records office", "hi": "राज्य का राजस्व या भू-अभिलेख कार्यालय", "mr": "राज्याचे महसूल किंवा भूमी अभिलेख कार्यालय"},
+    "education_certificate": {"en": "Your school, college or examination board", "hi": "आपका स्कूल, कॉलेज या परीक्षा बोर्ड", "mr": "तुमची शाळा, महाविद्यालय किंवा परीक्षा मंडळ"},
+    "worker_registration": {"en": "The Labour Department, the e-Shram portal or your local body", "hi": "श्रम विभाग, ई-श्रम पोर्टल या स्थानीय निकाय", "mr": "कामगार विभाग, ई-श्रम पोर्टल किंवा स्थानिक स्वराज्य संस्था"},
+    "disability_certificate": {"en": "A government hospital's medical authority, through the UDID system", "hi": "UDID प्रणाली के ज़रिए सरकारी अस्पताल का चिकित्सा प्राधिकरण", "mr": "UDID प्रणालीद्वारे सरकारी रुग्णालयाचे वैद्यकीय प्राधिकरण"},
 }
 
 _PREP_TIPS: dict[str, dict[LocaleCode, str]] = {
@@ -293,6 +308,7 @@ def analyze_documents(
                 depends_on=deps,
                 preparation_step_order=order_index[doc_id],
                 preparation_tip=tip,
+                issued_by=_ISSUED_BY.get(doc_id, {}).get(locale, ""),
                 required_for_scheme=is_req,
             )
         )
