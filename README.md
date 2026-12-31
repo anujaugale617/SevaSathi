@@ -1,6 +1,6 @@
-# SEVA SATHI
+# SEVA SATHI - **Your Benefits. Your Documents. Your Next Step.**
 
-**Your Benefits. Your Documents. Your Next Step.**
+
 
 A plain-language government-benefits discovery, eligibility verification, document readiness, and application-preparation platform for Indian citizens and Common Service Centre (CSC) / family operators.
 
