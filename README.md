@@ -211,30 +211,6 @@ cd back-end
 uvicorn app.main:app --host 0.0.0.0 --port $PORT
 ```
 
----
-
-## Deployment (Render + Vercel)
-
-### Backend on Render (Web Service)
-- **Root Directory:** `back-end`
-- **Runtime:** Python 3 (set `PYTHON_VERSION` env var to `3.12.8` or `3.13.x`)
-- **Build Command:** `pip install -r requirements.txt`
-- **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT` *(single worker; no `--reload`)*
-- **Health Check Path:** `/api/v1/health`
-- **Region:** Match your existing Render PostgreSQL region when using the Internal Database URL.
-- **Environment Variables:** `APP_NAME`, `APP_ENV=production`, `API_V1_PREFIX=/api/v1`, `DATABASE_BACKEND=postgresql`, `DATABASE_URL` (Internal URL), `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `CORS_ALLOWED_ORIGINS=https://<your-app>.vercel.app` (no trailing `/`).
-
-Verify by opening `https://<your-backend>.onrender.com/api/v1/health` and confirming `"status": "healthy"`, `"database_connected": true`, and `"gemini_configured": true`.
-
-### Frontend on Vercel
-- **Framework Preset:** Next.js
-- **Root Directory:** `front-end`
-- **Environment Variable** (Type: **Config**):
-  - `NEXT_PUBLIC_API_BASE_URL` = `https://<your-backend>.onrender.com/api/v1`
-  - Must include `https://` and `/api/v1`, with **no trailing `/`**.
-- **Redeploy after changing:** [front-end/next.config.ts](front-end/next.config.ts) reads `NEXT_PUBLIC_API_BASE_URL` at **build time** to configure the Content Security Policy (`connect-src`).
-
----
 
 ## Database Schema (PostgreSQL `public` Schema)
 
