@@ -61,17 +61,18 @@ Government welfare schemes are often spread across multiple portals with complex
 
 ---
 
+
 ## Technology Stack
 
 | Layer | Technologies |
 |---|---|
-| **Frontend** | Next.js `^15.3.0` (App Router), React `^19.0.0`, TypeScript `^5.8.0`, Tailwind CSS `^4.1.0` (`@tailwindcss/postcss`) |
-| **Backend** | Python `3.12` / `3.13`, FastAPI `>=0.115.0,<1.0.0`, Uvicorn `>=0.32.0,<1.0.0`, Pydantic v2 `>=2.9.0,<3.0.0` |
-| **Database** | PostgreSQL (`psycopg[binary,pool] >=3.2.0,<4.0.0`) with automatic `sslmode=require` for non-local hosts; in-memory adapter for offline tests |
-| **AI Integration** | Google Gemini API via `google-genai >=1.0.0,<2.0.0` (default model: `gemini-3.5-flash-lite`) |
-| **Config & Security** | `python-dotenv >=1.0.0,<2.0.0`, strict Pydantic validation (`extra="forbid"`), XSS sanitization, CSP headers, CORS allowlist, security headers, per-IP rate limits, SHA-256 token hashing |
-| **Testing** | Python `unittest` (backend offline + live PostgreSQL suites), Node.js built-in test runner (`node --test`, frontend), TypeScript `tsc --noEmit` |
-| **Deployment & Tooling** | Vercel (frontend), Render (backend + PostgreSQL), Node.js `>=20.9.0` combined dev launcher (`scripts/dev.mjs`) |
+| **Frontend** | Next.js, React, TypeScript, Tailwind CSS |
+| **Backend** | Python, FastAPI, Uvicorn, Pydantic |
+| **Database** | PostgreSQL, In-Memory Database |
+| **AI Integration** | Google Gemini API, Google GenAI |
+| **Config & Security** | Python Dotenv, Pydantic Validation, XSS Sanitization, Content Security Policy (CSP), CORS, SHA-256 |
+| **Testing** | Python Unittest, Node.js Test Runner, TypeScript Compiler |
+| **Deployment & Tooling** | Vercel, Render, Node.js |
 
 ---
 
